@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ghost Shop - Des produits Lua FiveM premium de qualité supérieure et 100% configurables pour vos serveurs ESX & QB-Core.">
+    <title>Ghost Shop | Produits FiveM Lua Premium</title>
+    
+    <!-- CSS Custom stylesheet -->
+    <link rel="stylesheet" href="styles.css?v=4">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Blurry Ambient Background Spots -->
+    <div class="bg-glow-wrapper">
+        <div class="gradient-bg-glow-1"></div>
+        <div class="gradient-bg-glow-2"></div>
+    </div>
+    
+    <!-- Canvas layer for background cyber particles -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation Header -->
+    <header id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <img src="img/logo.png" alt="Ghost Shop Logo" class="logo-img"><span>Ghost</span>Shop
+            </a>
+            <ul class="nav-links" style="position: absolute; left: 50%; transform: translateX(-50%);">
+                <li><a href="#hero" class="active-link">Accueil</a></li>
+                <li><a href="#scripts">Produits</a></li>
+            </ul>
+            <div style="display: flex; gap: 10px; align-items: center; position: absolute; right: 40px;">
+                <button class="nav-btn" onclick="window.open('https://discord.gg/yrjffGSnr2', '_blank')">
+                    <i class="fa-brands fa-discord"></i> Discord
+                </button>
+                <button class="nav-btn" style="background: rgba(168, 85, 247, 0.1); border-color: rgba(168, 85, 247, 0.5); color: var(--accent-purple);" onclick="window.location.href='admin-login.html'">
+                    <i class="fa-solid fa-user"></i> Mon Compte
+                </button>
+            </div>
+            <div class="menu-toggle" id="menu-toggle-btn">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Drawer Navigation -->
+    <div class="mobile-nav" id="mobile-drawer">
+        <ul class="mobile-nav-links">
+            <li><a href="#hero" onclick="toggleMobileMenu()">Accueil</a></li>
+            <li><a href="#scripts" onclick="toggleMobileMenu()">Produits</a></li>
+            <li><a href="admin-login.html" onclick="toggleMobileMenu()" style="color: var(--accent-purple);"><i class="fa-solid fa-user"></i> Mon Compte</a></li>
+            <li><a href="https://discord.gg/yrjffGSnr2" target="_blank" onclick="toggleMobileMenu()"><i class="fa-brands fa-discord"></i> Support Discord</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-grid">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fa-solid fa-circle-nodes"></i> Version 2.4.0 disponible
+                </div>
+                <h1>
+                    <span class="gradient-text-2">Ghost Shop</span>
+                </h1>
+                <p style="color: var(--text-secondary); font-size: 0.95rem; margin-top: -8px; margin-bottom: 25px; max-width: 520px; line-height: 1.5; letter-spacing: 0.02em; opacity: 0.85;">
+                    Le <span style="color: var(--accent-purple); font-weight: 600;">LUA ultime pour Susano</span> : un script spécialement conçu pour Susano.
+                </p>
+                <div class="hero-btns">
+                    <a href="#scripts" class="btn-primary">
+                        <i class="fa-solid fa-box-open"></i> Découvrir nos produits
+                    </a>
+                    <a href="https://discord.gg/yrjffGSnr2" target="_blank" class="btn-secondary">
+                        <i class="fa-brands fa-discord"></i> Rejoindre le Discord
+                    </a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <h3>24/7</h3>
+                        <p>Support</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>100%</h3>
+                        <p>Qualité</p>
+                    </div>
+                    <div class="stat-item">
+                        <h3>10+</h3>
+                        <p>Clients Ravis</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="hero-visual">
+                <!-- Cyber terminal mockup -->
+                <div class="terminal-mockup float-anim">
+                    <div class="terminal-header">
+                        <div class="terminal-buttons">
+                            <span class="terminal-btn close"></span>
+                            <span class="terminal-btn minimize"></span>
+                            <span class="terminal-btn maximize"></span>
+                        </div>
+                        <div class="terminal-title">ghost_susano.lua</div>
+                        <i class="fa-solid fa-code" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+                    </div>
+                    <div class="terminal-body">
+                        <div class="terminal-line green">
+                            <span>[INFO]</span> Initialisation de Ghost LUA pour Susano...
+                        </div>
+                        <div class="terminal-line white">
+                            <span>[SUSANO]</span> Recherche de l'exécuteur actif... Trouvé !
+                        </div>
+                        <div class="terminal-line white">
+                            <span>[AUTH]</span> Connexion aux serveurs GhostAuth... Réussie
+                        </div>
+                        <div class="terminal-line purple">
+                            <span>[LICENSE]</span> Clé active détectée : Lifetime
+                        </div>
+                        <div class="terminal-line white">
+                            <span>[BYPASS]</span> Injection du bypass anti-cheat... OK
+                        </div>
+                        <div class="terminal-line purple">
+                            <span>[LUA]</span> Chargement de l'interface graphique (GUI)...
+                        </div>
+                        <div class="terminal-line green">
+                            <span>[SUCCESS]</span> Ghost LUA injecté ! Appuyez sur [INSERT] en jeu.
+                        </div>
+                        <div class="terminal-line white">
+                            <span>GhostMenu</span> > <span class="terminal-cursor"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Catalog Section -->
+    <section id="scripts">
+        <div class="section-header">
+            <span class="section-tag">BOUTIQUE & PORTFOLIO</span>
+            <h2>Nos Produits Premium</h2>
+            <p>Découvrez notre catalogue de produits Lua premium. Tous nos produits disposent de traductions intégrées, d'une configuration illimitée et d'un support réactif.</p>
+        </div>
+        
+        <div class="catalog-controls">
+            <div class="filter-pills">
+                <button class="filter-pill active" data-filter="all">💎 PRODUITS LUA PREMIUM</button>
+            </div>
+            
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" class="search-input" id="search-bar" placeholder="Rechercher un produit...">
+            </div>
+        </div>
+        
+        <!-- Cards Grid Container -->
+        <div class="script-grid" id="scripts-container">
+            <!-- Dynamic elements will be inserted here by app.js -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container" style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding: 40px 20px 20px;">
+            <div class="footer-brand" style="max-width: 600px;">
+                <a href="#" class="logo" style="justify-content: center; margin-bottom: 15px;">
+                    <img src="img/logo.png" alt="Ghost Shop Logo" class="logo-img"><span>Ghost</span>Shop
+                </a>
+                <p>Créateurs de cheats et de mod menus d'élite pour FiveM. La discrétion, l'efficacité et l'expérience de jeu sont nos priorités absolues.</p>
+                <div class="social-links" style="justify-content: center; margin-top: 15px;">
+                    <a href="https://discord.gg/yrjffGSnr2" target="_blank" class="social-icon"><i class="fa-brands fa-discord"></i></a>
+                    <a href="https://youtube.com/" target="_blank" class="social-icon"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="https://github.com/" target="_blank" class="social-icon"><i class="fa-brands fa-github"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>&copy; 2026 Ghost Shop. Tous droits réservés. Ce site n'est pas affilié à Rockstar Games ni à Cfx.re.</p>
+            <div class="footer-bottom-links">
+                <a href="#">Mentions Légales</a>
+                <a href="#">Conditions de Vente</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script Details Modal Overlay -->
+    <div class="modal-overlay" id="script-detail-modal">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <!-- Close Button -->
+            <button class="modal-close" id="modal-close-btn">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Header: Product Title -->
+            <div class="modal-header-bar">
+                <span class="modal-badge-tag" id="modal-script-category">Exclusif</span>
+                <h2 class="modal-title" id="modal-script-name">Ghost Lua</h2>
+            </div>
+
+            <!-- Main: Image + Purchase Panel -->
+            <div class="modal-product-row">
+                <!-- LEFT: Product Image -->
+                <div class="modal-image-col">
+                    <div class="modal-img-wrapper" id="modal-hero-banner"></div>
+                </div>
+
+                <!-- RIGHT: Price + Buy Panel -->
+                <div class="modal-purchase-col">
+                    <div class="modal-price-row">
+                        <span class="modal-price-big" id="modal-script-price">2.99<span>€</span></span>
+                        <span class="modal-stock-badge"><i class="fa-solid fa-circle-check"></i> En Stock</span>
+                    </div>
+
+                    <div class="modal-duration-block" id="modal-duration-container" style="display: none;">
+                        <label class="duration-title"><i class="fa-solid fa-clock"></i> Durée de licence :</label>
+                        <div class="duration-pills-grid" id="modal-duration-pills"></div>
+                    </div>
+
+                    <div class="modal-frameworks" id="modal-script-frameworks"></div>
+
+                    <div class="modal-buy-actions">
+                        <button class="btn-modal-buy" id="modal-buy-btn">
+                            <i class="fa-solid fa-cart-shopping"></i> Acheter maintenant
+                        </button>
+                        <p class="modal-secure-note"><i class="fa-solid fa-lock"></i> Paiement sécurisé via GhostAuth</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom: Description + Features -->
+            <div class="modal-details-row">
+                <div class="modal-desc-block">
+                    <h3 class="modal-section-title">Description</h3>
+                    <p class="modal-desc-text" id="modal-script-desc"></p>
+                </div>
+                <div class="modal-features-block">
+                    <h3 class="modal-section-title">Fonctionnalités</h3>
+                    <ul class="modal-features-list" id="modal-script-features"></ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App logic JavaScript -->
+    <script src="js/toast.js"></script>
+    <script src="app.js?v=8"></script>
+</body>
+</html>

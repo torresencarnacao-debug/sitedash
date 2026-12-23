@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paiement Réussi | Ghost Shop</title>
+    <link rel="stylesheet" href="styles.css?v=6">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 18px;
+            box-sizing: border-box;
+        }
+
+        .success-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-medium);
+            border-radius: 16px;
+            max-width: 580px;
+            width: 100%;
+            padding: 36px 40px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 40px rgba(16, 185, 129, 0.08);
+            position: relative;
+            z-index: 10;
+            animation: cardSlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes cardSlideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to   { transform: translateY(0);    opacity: 1; }
+        }
+
+        .success-icon-wrapper {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.12);
+            border: 2px solid var(--accent-green);
+            color: var(--accent-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            margin: 0 auto 16px auto;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
+            animation: popIn 0.4s 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        @keyframes popIn {
+            0%   { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(90deg, #fff, var(--text-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .success-description {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* ── Key Block ─────────────────────────────────────── */
+        .key-block {
+            background: rgba(16, 185, 129, 0.06);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            text-align: left;
+            display: none;
+        }
+
+        .key-block.visible { display: block; animation: fadeInUp 0.3s ease; }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(8px); opacity: 0; }
+            to   { transform: translateY(0);   opacity: 1; }
+        }
+
+        .key-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--accent-green);
+            text-transform: uppercase;
+            letter-spacing: 1.8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .key-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .key-value {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 1.8px;
+            flex: 1;
+            user-select: all;
+        }
+
+        .copy-key-btn {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: var(--accent-green);
+            padding: 8px 14px;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .copy-key-btn:hover {
+            background: rgba(16, 185, 129, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .key-warning {
+            margin-top: 12px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+        }
+
+        .key-warning i { color: var(--accent-orange); margin-top: 2px; flex-shrink: 0; }
+
+        /* ── Loading / Error states ─────────────────────────── */
+        .key-loading {
+            display: none;
+            padding: 18px;
+            border-radius: 10px;
+            background: rgba(168, 85, 247, 0.06);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .key-loading.visible { display: flex; }
+
+        .spinner {
+            width: 22px; height: 22px;
+            border: 2px solid rgba(168, 85, 247, 0.3);
+            border-top-color: var(--accent-purple);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .key-not-logged {
+            display: none;
+            padding: 18px 20px;
+            border-radius: 10px;
+            background: rgba(251, 146, 60, 0.06);
+            border: 1px solid rgba(251, 146, 60, 0.25);
+            margin-bottom: 24px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .key-not-logged.visible { display: block; }
+        .key-not-logged strong { color: var(--accent-orange); }
+
+        /* ── Actions ────────────────────────────────────────── */
+        .success-actions { display: flex; flex-direction: column; gap: 10px; }
+
+        .btn-success-primary {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            color: white;
+            padding: 13px 24px;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: var(--glow-shadow-purple);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-success-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px var(--accent-purple), 0 0 8px var(--accent-cyan);
+            filter: brightness(1.1);
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-success-secondary {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-medium);
+            color: var(--text-primary);
+            padding: 11px 16px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.84rem;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-success-secondary:hover {
+            background: var(--bg-surface-elevated);
+            border-color: var(--text-secondary);
+            transform: translateY(-2px);
+        }
+
+        /* ── Input styling & Autofill override ──────────────── */
+        .vip-key-input-field {
+            width: 100% !important;
+            background: rgba(12, 9, 22, 0.85) !important;
+            border: 1px solid rgba(168, 85, 247, 0.4) !important;
+            border-radius: 8px !important;
+            padding: 12px 16px !important;
+            color: #ffffff !important;
+            font-family: var(--font-mono) !important;
+            font-size: 0.98rem !important;
+            font-weight: 600 !important;
+            outline: none !important;
+            box-sizing: border-box !important;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s !important;
+        }
+
+        .vip-key-input-field:focus {
+            background: rgba(18, 12, 32, 0.95) !important;
+            border-color: #a855f7 !important;
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.35) !important;
+            color: #ffffff !important;
+        }
+
+        .vip-key-input-field::placeholder {
+            color: rgba(255, 255, 255, 0.35) !important;
+        }
+
+        /* Prevent browser white autofill background */
+        .vip-key-input-field:-webkit-autofill,
+        .vip-key-input-field:-webkit-autofill:hover, 
+        .vip-key-input-field:-webkit-autofill:focus,
+        .vip-key-input-field:-webkit-autofill:active,
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus,
+        input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #0e0a1b inset !important;
+            -webkit-text-fill-color: #ffffff !important;
+            caret-color: #ffffff !important;
+            transition: background-color 5000s ease-in-out 0s !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow-wrapper">
+        <div class="gradient-bg-glow-1"></div>
+        <div class="gradient-bg-glow-2"></div>
+    </div>
+
+    <div class="success-card">
+        <div class="success-icon-wrapper">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <h1 class="success-title">Merci pour votre achat !</h1>
+        <p class="success-description" id="success-desc">
+            Votre paiement a été traité avec succès.<br>
+            Votre clé de licence a été générée et associée à votre compte.
+        </p>
+
+        <!-- État : chargement -->
+        <div class="key-loading visible" id="key-loading">
+            <div class="spinner"></div>
+            <span>Génération de votre clé en cours...</span>
+        </div>
+
+        <!-- État : non connecté -->
+        <div class="key-not-logged" id="key-not-logged" style="text-align: center;">
+            <strong><i class="fa-solid fa-user-lock"></i> Vous n'êtes pas connecté</strong><br>
+            <p style="margin: 10px 0 20px 0;">Connectez-vous avec votre compte Discord pour associer et récupérer votre clé immédiatement.</p>
+            
+            <div style="background: rgba(10, 10, 18, 0.5); padding: 20px; border-radius: 12px; border: 1px solid var(--border-medium); margin-bottom: 15px;">
+                <button onclick="loginWithDiscordForSuccess()" id="login-discord-btn" style="width: 100%; background: #5865F2; color: white; border: none; padding: 14px 20px; border-radius: 10px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 15px rgba(88, 101, 242, 0.3); transition: all 0.2s ease;">
+                    <svg style="width: 20px; height: 20px; fill: white;" viewBox="0 0 127.14 96.36">
+                        <path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.95,54.65,1,77.53a105.53,105.53,0,0,0,32,16.29,79,79,0,0,0,6.85-11.19,68.7,68.7,0,0,1-10.85-5.22c.91-.67,1.8-1.37,2.65-2.09a74.88,74.88,0,0,0,70.9,0c.85.72,1.74,1.42,2.65,2.09a68.7,68.7,0,0,1-10.85,5.22,79,79,0,0,0,6.85,11.19,105.53,105.53,0,0,0,32-16.29C129.66,50.41,123.82,27.56,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.83,46,53.83,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.07,46,96.07,53,91,65.69,84.69,65.69Z"/>
+                    </svg>
+                    Se connecter avec Discord <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- État : succès de génération (sans afficher la clé) -->
+        <div class="key-block" id="key-success" style="display: none; background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 10px; padding: 20px 24px; margin-bottom: 28px; text-align: center;">
+            <i class="fa-solid fa-check-circle" style="color: var(--accent-green); font-size: 2rem; margin-bottom: 10px;"></i>
+            <h3 style="color: var(--text-primary); margin-bottom: 5px;">Clé générée avec succès !</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Votre clé de licence a été automatiquement ajoutée à votre compte. Vous pouvez maintenant la retrouver et la configurer dans votre tableau de bord.</p>
+        </div>
+
+        <!-- VIP Custom Key Creation Card -->
+        <div class="key-block" id="vip-creation-card" style="display: none; background: rgba(168, 85, 247, 0.05); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 14px; padding: 20px 24px; text-align: left; margin-bottom: 18px;">
+            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px;">
+                <div style="width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(234, 179, 8, 0.2)); border: 1px solid rgba(234, 179, 8, 0.4); display: flex; align-items: center; justify-content: center; color: #facc15; font-size: 1.35rem; flex-shrink: 0; box-shadow: 0 0 14px rgba(168, 85, 247, 0.25);">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div>
+                    <h3 style="color: var(--text-primary); font-size: 1.1rem; font-weight: 800; margin: 0;">
+                        Création de votre Clé VIP Personnalisée
+                    </h3>
+                    <p style="color: #c084fc; font-size: 0.8rem; margin: 0; font-weight: 500;">Licence unique VIP & Activation instantanée</p>
+                </div>
+            </div>
+
+            <!-- Important Explanation Alert -->
+            <div style="background: rgba(168, 85, 247, 0.08); border-left: 3px solid #a855f7; border-radius: 6px; padding: 11px 14px; margin-bottom: 14px; font-size: 0.83rem; color: #e9d5ff; line-height: 1.5;">
+                <strong style="color: #facc15;"><i class="fa-solid fa-circle-info"></i> Utilité de cette clé :</strong><br>
+                Cette clé personnalisée vous servira de <strong>clé de licence officielle</strong> pour déverrouiller et activer automatiquement toutes les <strong>options VIP exclusives du Ghost Lua</strong>.
+            </div>
+
+            <!-- Key Input Form -->
+            <div style="display: flex; flex-direction: column; gap: 13px;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                        <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px;">
+                            Clé VIP Souhaitée (min. 2 caractères)
+                        </label>
+                        <span id="vip-key-counter" style="font-size: 0.74rem; font-family: var(--font-mono); color: var(--text-muted);">0 / 32 (min. 2)</span>
+                    </div>
+                    <input type="text" id="vip-key-input" class="vip-key-input-field" placeholder="Ex: VIP1234" maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" oninput="handleVipKeyInput(this)">
+                </div>
+
+                <div>
+                    <label style="font-size: 0.78rem; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 5px;">
+                        Confirmez votre Clé VIP
+                    </label>
+                    <input type="text" id="vip-key-confirm-input" class="vip-key-input-field" placeholder="Retapez exactement la même clé" maxlength="32" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                </div>
+
+                <!-- Error & Status Alerts -->
+                <div id="vip-key-error" style="display: none; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; font-size: 0.82rem; padding: 8px 12px; border-radius: 6px;"></div>
+
+                <button onclick="openVipKeyConfirmationModal()" id="btn-submit-vip-key" style="background: linear-gradient(135deg, #8f1fff, #d946ef); color: white; border: none; padding: 13px 20px; border-radius: 9px; font-family: inherit; font-size: 0.94rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 18px rgba(143, 31, 255, 0.35); transition: all 0.2s ease; margin-top: 3px;">
+                    <i class="fa-solid fa-key"></i> Valider et Enregistrer ma Clé VIP
+                </button>
+            </div>
+        </div>
+
+        <!-- VIP Key Confirmation Modal -->
+        <div id="vip-key-modal" style="display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+            <div style="background: rgba(18, 14, 28, 0.98); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 16px; max-width: 430px; width: 100%; padding: 26px 24px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 30px rgba(168,85,247,0.2);">
+                <div style="width: 52px; height: 52px; border-radius: 50%; background: rgba(168, 85, 247, 0.15); border: 1px solid rgba(168, 85, 247, 0.4); display: flex; align-items: center; justify-content: center; color: #a855f7; font-size: 1.6rem; margin: 0 auto 14px auto;">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 style="color: #fff; font-size: 1.22rem; font-weight: 700; margin-bottom: 6px;">Confirmer votre Clé VIP</h3>
+                <p style="color: var(--text-secondary); font-size: 0.86rem; line-height: 1.45; margin-bottom: 16px;">
+                    Vous êtes sur le point de valider la clé suivante :
+                </p>
+                <div style="background: rgba(0,0,0,0.5); border: 1px dashed #a855f7; border-radius: 8px; padding: 12px; margin-bottom: 16px;">
+                    <span id="modal-key-preview" style="font-family: var(--font-mono); font-size: 1.28rem; font-weight: 800; color: #facc15; letter-spacing: 2px;"></span>
+                </div>
+                <p style="color: #94a3b8; font-size: 0.78rem; margin-bottom: 18px;">
+                    Cette clé sera immédiatement activée sur le serveur d'authentification et associée à votre compte Ghost.
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button onclick="closeVipKeyConfirmationModal()" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border-medium); color: #fff; padding: 11px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.86rem;">Modifier</button>
+                    <button onclick="confirmAndSubmitVipKey()" id="modal-confirm-btn" style="background: linear-gradient(135deg, #8f1fff, #d946ef); border: none; color: #fff; padding: 11px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.86rem; box-shadow: 0 4px 15px rgba(143,31,255,0.3);">Confirmer & Activer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIP Key Final Success Block -->
+        <div class="key-block" id="vip-key-success-block" style="display: none; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 14px; padding: 22px 24px; text-align: center; margin-bottom: 18px;">
+            <div style="font-size: 2.8rem; color: #10b981; margin-bottom: 8px;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 style="color: #fff; font-size: 1.28rem; font-weight: 800; margin-bottom: 6px;">Félicitations ! Vous êtes désormais VIP 👑</h3>
+            <p style="color: var(--text-secondary); font-size: 0.86rem; margin-bottom: 18px;">Votre clé personnalisée a été activée avec succès. Vous pouvez maintenant l'utiliser pour profiter de toutes les options VIP du Ghost Lua.</p>
+            
+            <div style="background: rgba(0,0,0,0.4); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <span id="final-vip-key-display" style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: #34d399; letter-spacing: 1.5px; word-break: break-all;"></span>
+                <button onclick="copyFinalVipKey()" id="btn-copy-vip-key" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.82rem; display: flex; align-items: center; gap: 6px; white-space: nowrap;">
+                    <i class="fa-regular fa-copy"></i> Copier
+                </button>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <a href="dashboard.html" class="btn-success-primary">
+                <i class="fa-solid fa-gauge"></i> Mon Espace Membre
+            </a>
+            <div class="btn-grid">
+                <a href="index.html" class="btn-success-secondary">
+                    <i class="fa-solid fa-house"></i> Boutique
+                </a>
+                <a href="https://discord.gg/yrjffGSnr2" target="_blank" class="btn-success-secondary" style="color: #5865F2; border-color: rgba(88,101,242,0.3);">
+                    <i class="fa-brands fa-discord"></i> Discord
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+        // Redirection si accès direct depuis un lien externe hors parcours boutique / paiement / session
+        (function externalLinkGuard() {
+            const referrer = document.referrer.toLowerCase();
+            const isAllowedReferrer = referrer.includes('ghostshop.fr') ||
+                                      referrer.includes('railway.app') ||
+                                      referrer.includes('stripe.com') ||
+                                      referrer.includes('paypal.com') ||
+                                      referrer.includes('localhost');
+
+            const checkoutInProgress = localStorage.getItem('checkout_in_progress') === 'true';
+            const checkoutTime = parseInt(localStorage.getItem('checkout_time') || '0', 10);
+            const isRecentCheckout = checkoutInProgress && (Date.now() - checkoutTime < 45 * 60 * 1000);
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const hasAuth = urlParams.has('token') || urlParams.has('code');
+
+            let user = null;
+            try { user = JSON.parse(localStorage.getItem('user') || '{}'); } catch(e) {}
+            const isPaidUser = user && (user.has_paid || user.role === 'admin' || user.role === 'vip' || (user.discord_key && user.discord_key !== 'no_key'));
+
+            if (!isAllowedReferrer && !isRecentCheckout && !hasAuth && !isPaidUser) {
+                window.location.replace('index.html');
+            }
+        })();
+
+        // If redirected back from Discord OAuth with token & user in URL params
+        (function handleUrlAuth() {
+            const params = new URLSearchParams(window.location.search);
+            const urlToken = params.get('token');
+            const urlUser = params.get('user');
+            if (urlToken && urlUser) {
+                localStorage.setItem('token', urlToken);
+                localStorage.setItem('user', urlUser);
+                const name = params.get('name');
+                const newQuery = name ? `?name=${encodeURIComponent(name)}` : '';
+                window.history.replaceState({}, document.title, window.location.pathname + newQuery);
+            }
+        })();
+
+        function loginWithDiscordForSuccess() {
+            const currentUrl = window.location.href;
+            localStorage.setItem('redirect_after_login', currentUrl);
+            window.location.href = `${API}/api/auth/discord/login?state=${encodeURIComponent(currentUrl)}`;
+        }
+
+        function handleVipKeyInput(input) {
+            const counter = document.getElementById('vip-key-counter');
+            const val = (input.value || '').trim();
+            if (counter) {
+                counter.textContent = `${val.length} / 32 (min. 2)`;
+                if (val.length >= 2) {
+                    counter.style.color = '#34d399';
+                } else {
+                    counter.style.color = 'var(--text-muted)';
+                }
+            }
+        }
+
+        function openVipKeyConfirmationModal() {
+            const keyInput = document.getElementById('vip-key-input');
+            const confirmInput = document.getElementById('vip-key-confirm-input');
+            const errEl = document.getElementById('vip-key-error');
+
+            const key = (keyInput ? keyInput.value : '').trim();
+            const confirm = (confirmInput ? confirmInput.value : '').trim();
+
+            if (!key) {
+                errEl.textContent = 'Veuillez saisir votre clé VIP personnalisée.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (key.length < 2) {
+                errEl.textContent = 'La clé VIP doit contenir au moins 2 caractères.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (key.length > 32) {
+                errEl.textContent = 'La clé VIP ne doit pas dépasser 32 caractères.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!/^[a-zA-Z0-9_\-\.]+$/.test(key)) {
+                errEl.textContent = 'La clé ne peut contenir que des lettres, chiffres, tirets, underscores ou points.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (!confirm) {
+                errEl.textContent = 'Veuillez confirmer votre clé VIP dans le second champ.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (key !== confirm) {
+                errEl.textContent = 'La confirmation ne correspond pas à la clé saisie.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            errEl.style.display = 'none';
+            document.getElementById('modal-key-preview').textContent = key;
+            const modal = document.getElementById('vip-key-modal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeVipKeyConfirmationModal() {
+            const modal = document.getElementById('vip-key-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        async function confirmAndSubmitVipKey() {
+            const token = localStorage.getItem('token');
+            const key = document.getElementById('vip-key-input').value.trim();
+            const confirm = document.getElementById('vip-key-confirm-input').value.trim();
+            const modalBtn = document.getElementById('modal-confirm-btn');
+            const errEl = document.getElementById('vip-key-error');
+
+            if (!token) {
+                closeVipKeyConfirmationModal();
+                document.getElementById('vip-creation-card').style.display = 'none';
+                document.getElementById('key-not-logged').classList.add('visible');
+                return;
+            }
+
+            modalBtn.disabled = true;
+            modalBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Activation...';
+
+            try {
+                const paymentEmail = localStorage.getItem('checkout_email') || '';
+                const paymentMethod = localStorage.getItem('payment_method') || 'stripe';
+
+                const res = await fetch(`${API}/api/payments/create-vip-key`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        customKey: key,
+                        confirmKey: confirm,
+                        paymentEmail: paymentEmail,
+                        paymentMethod: paymentMethod
+                    })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    closeVipKeyConfirmationModal();
+                    modalBtn.disabled = false;
+                    modalBtn.textContent = 'Confirmer & Activer';
+                    errEl.textContent = data.error || 'Erreur lors de la création de votre clé VIP.';
+                    errEl.style.display = 'block';
+                    return;
+                }
+
+                // Success!
+                closeVipKeyConfirmationModal();
+                document.getElementById('vip-creation-card').style.display = 'none';
+                document.getElementById('final-vip-key-display').textContent = data.key;
+                document.getElementById('vip-key-success-block').style.display = 'block';
+
+                // Update local user cache
+                let user = null;
+                try { user = JSON.parse(localStorage.getItem('user') || '{}'); } catch(e) {}
+                if (user) {
+                    user.discord_key = data.key;
+                    user.role = data.role || 'vip';
+                    user.has_paid = true;
+                    localStorage.setItem('user', JSON.stringify(user));
+                }
+
+                localStorage.removeItem('checkout_in_progress');
+                localStorage.removeItem('payment_method');
+            } catch (err) {
+                closeVipKeyConfirmationModal();
+                modalBtn.disabled = false;
+                modalBtn.textContent = 'Confirmer & Activer';
+                errEl.textContent = 'Erreur réseau ou serveur indisponible. Veuillez réessayer.';
+                errEl.style.display = 'block';
+            }
+        }
+
+        function copyFinalVipKey() {
+            const key = document.getElementById('final-vip-key-display').textContent;
+            if (!key) return;
+            navigator.clipboard.writeText(key).then(() => {
+                const btn = document.getElementById('btn-copy-vip-key');
+                const old = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copié !';
+                btn.style.borderColor = '#10b981';
+                btn.style.background = 'rgba(16, 185, 129, 0.3)';
+                setTimeout(() => {
+                    btn.innerHTML = old;
+                    btn.style.borderColor = '';
+                    btn.style.background = '';
+                }, 2000);
+            });
+        }
+
+        let pollingInterval = null;
+        let pollCount = 0;
+        const MAX_POLLS = 40; // 40 x 2.5s = 100s
+
+        async function verifyPaymentStatus() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                if (pollingInterval) clearInterval(pollingInterval);
+                document.getElementById('key-loading').classList.remove('visible');
+                document.getElementById('key-loading').style.display = 'none';
+                document.getElementById('key-not-logged').classList.add('visible');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API}/api/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        if (pollingInterval) clearInterval(pollingInterval);
+                        document.getElementById('key-loading').style.display = 'none';
+                        document.getElementById('key-not-logged').classList.add('visible');
+                    }
+                    return;
+                }
+
+                const data = await res.json();
+                const u = data.user;
+                if (!u) return;
+
+                localStorage.setItem('user', JSON.stringify(u));
+
+                const hasActiveKey = u.discord_key && u.discord_key.trim() !== '' && u.discord_key !== 'no_key' && u.discord_key !== 'none';
+                const isUserVip = u.role === 'vip' || (hasActiveKey && u.discord_key.trim().length < 12);
+
+                if (isVIP) {
+                    // Si la clé VIP est déjà créée et active
+                    if (isUserVip && hasActiveKey) {
+                        if (pollingInterval) clearInterval(pollingInterval);
+                        document.getElementById('key-loading').style.display = 'none';
+                        document.getElementById('final-vip-key-display').textContent = u.discord_key;
+                        document.getElementById('vip-creation-card').style.display = 'none';
+                        document.getElementById('vip-key-success-block').style.display = 'block';
+                        return;
+                    }
+
+                    // Si le paiement VIP est confirmé et que l'utilisateur doit créer sa clé
+                    if (u.pending_vip || (u.has_paid && u.role === 'vip')) {
+                        if (pollingInterval) clearInterval(pollingInterval);
+                        document.getElementById('key-loading').style.display = 'none';
+                        document.getElementById('vip-creation-card').style.display = 'block';
+                        return;
+                    }
+                } else {
+                    // Pour Ghost Lua standard
+                    if (u.has_paid && hasActiveKey) {
+                        if (pollingInterval) clearInterval(pollingInterval);
+                        document.getElementById('key-loading').style.display = 'none';
+                        document.getElementById('key-success').classList.add('visible');
+                        document.getElementById('key-success').style.display = 'block';
+                        return;
+                    }
+                }
+
+                pollCount++;
+                if (pollCount >= MAX_POLLS) {
+                    if (pollingInterval) clearInterval(pollingInterval);
+                    document.getElementById('key-loading').style.display = 'none';
+                    document.getElementById('key-not-logged').innerHTML = `
+                        <strong><i class="fa-solid fa-clock"></i> Traitement du paiement en cours</strong><br>
+                        Votre paiement est en cours de validation. Votre clé sera disponible dans votre <a href="dashboard.html" style="color: var(--accent-purple); font-weight: bold;">Espace Membre</a> dès réception.
+                    `;
+                    document.getElementById('key-not-logged').classList.add('visible');
+                }
+            } catch (err) {
+                console.warn('[POLL_ERR]', err);
+            }
+        }
+
+        function startPolling() {
+            verifyPaymentStatus();
+            pollingInterval = setInterval(verifyPaymentStatus, 2500);
+        }
+
+        // Initialize view based on product
+        const urlParams = new URLSearchParams(window.location.search);
+        const nameParam = urlParams.get('name') || urlParams.get('product') || localStorage.getItem('checkout_product') || localStorage.getItem('paypal_pending_product') || '';
+        const cleanName = nameParam.toUpperCase().replace(/[^A-Z]/g, '');
+        const isVIP = cleanName.includes('VIP') || nameParam.toUpperCase().includes('V.I.P') || urlParams.has('vip');
+
+        if (isVIP) {
+            const iconWrapper = document.querySelector('.success-icon-wrapper');
+            if (iconWrapper) {
+                iconWrapper.innerHTML = '<i class="fa-solid fa-crown"></i>';
+                iconWrapper.style.borderColor = '#a855f7';
+                iconWrapper.style.background = 'rgba(168, 85, 247, 0.12)';
+                iconWrapper.style.color = '#facc15';
+                iconWrapper.style.boxShadow = '0 0 25px rgba(168, 85, 247, 0.25)';
+            }
+            document.getElementById('success-desc').innerHTML = 'Votre paiement VIP est en cours de confirmation.<br>Vous pourrez choisir votre clé personnalisée dès la validation du paiement.';
+        }
+
+        // Start verification
+        startPolling();
+    </script>
+</body>
+</html>

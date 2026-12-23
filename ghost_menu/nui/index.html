@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ghost Menu NUI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <!-- Main Glass Panel -->
+        <div class="ghost-container">
+            <!-- Sidebar Navigation -->
+            <aside class="sidebar">
+                <div class="brand">
+                    <div class="logo-icon">👻</div>
+                    <div class="brand-text">
+                        <h2>GHOST</h2>
+                        <span class="version-badge">v4.19 NUI</span>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="menu-search" placeholder="Rechercher une option... (CTRL+F)">
+                </div>
+
+                <nav class="nav-menu" id="nav-categories">
+                    <button class="nav-btn active" data-category="main">
+                        <span class="icon">👤</span> Joueur & Mouvements
+                    </button>
+                    <button class="nav-btn" data-category="combat">
+                        <span class="icon">⚔️</span> Combat & Armes
+                    </button>
+                    <button class="nav-btn" data-category="vehicle">
+                        <span class="icon">🚗</span> Véhicules
+                    </button>
+                    <button class="nav-btn" data-category="online">
+                        <span class="icon">🌐</span> Joueurs & Trolls
+                    </button>
+                    <button class="nav-btn" data-category="visuals">
+                        <span class="icon">👁️</span> Visuels & ESP
+                    </button>
+                    <button class="nav-btn" data-category="misc">
+                        <span class="icon">🎭</span> Peds & Tenues
+                    </button>
+                    <button class="nav-btn" data-category="settings">
+                        <span class="icon">⚙️</span> Paramètres & Binds
+                    </button>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <div class="live-stats">
+                        <div class="stat-pill"><span class="label">FPS</span> <span id="stat-fps">60</span></div>
+                        <div class="stat-pill"><span class="label">HP</span> <span id="stat-hp">200</span></div>
+                    </div>
+                    <div class="keyboard-hints">
+                        <span><kbd>↑</kbd><kbd>↓</kbd> Naviguer</span>
+                        <span><kbd>↵</kbd> Valider</span>
+                        <span><kbd>Esc</kbd> Fermer</span>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Top Breadcrumb & Subtabs -->
+                <header class="content-header">
+                    <div class="breadcrumb">
+                        <span id="current-cat-title">Joueur & Mouvements</span>
+                        <span class="sub-indicator" id="current-subtab-title">Général</span>
+                    </div>
+                    <div class="subtabs-bar" id="subtabs-container">
+                        <!-- Subtabs injected via JS -->
+                    </div>
+                </header>
+
+                <!-- Options Grid Container -->
+                <div class="options-viewport scrollbar" id="options-container">
+                    <!-- Dynamic Menu Items Injected via JS -->
+                </div>
+            </main>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

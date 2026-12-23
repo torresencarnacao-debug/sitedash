@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin — Ghost Dashboard</title>
+  <meta name="description" content="Panel d'administration pour gérer les utilisateurs." />
+  <link rel="stylesheet" href="css/dashboard-style.css" />
+  <link rel="stylesheet" href="css/admin.css?v=14" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="js/dashboard-particles.js" defer></script>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+    <div class="bg-orb"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <img src="img/logo.png" alt="Ghost Logo" class="logo-icon-img" />
+      Ghost Dashboard
+      <span class="badge badge-admin" style="margin-left: 4px;">ADMIN</span>
+    </div>
+    <div class="navbar-actions">
+      <div class="navbar-user">
+        <div class="avatar" id="nav-avatar" style="background: var(--gradient-admin);">A</div>
+        <div style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; gap: 3px;">
+          <span id="nav-username" style="font-weight:600; font-size:0.9rem;">Admin</span>
+          <span id="nav-role" style="display: flex;"></span>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-ghost btn-sm" style="border-color: rgba(168, 85, 247, 0.3);">
+        <i class="fa-solid fa-cart-shopping"></i> Boutique
+      </a>
+      <button class="btn btn-ghost btn-sm" onclick="logout()" id="logout-btn" style="border-color: rgba(239, 68, 68, 0.3); color: #fca5a5;"><i class="fa-solid fa-right-from-bracket"></i> Déconnexion</button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="dashboard-layout">
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+      <div class="sidebar-profile glass" style="border: 1px solid rgba(236, 72, 153, 0.2);">
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 16px;">
+          <div class="avatar" id="sidebar-avatar" style="background: var(--gradient-admin);">A</div>
+          <div>
+            <div class="sidebar-name" id="sidebar-username">Admin</div>
+            <div class="sidebar-since">Depuis <span id="sidebar-since-date">—</span></div>
+          </div>
+        </div>
+        <div class="sidebar-status active" style="border-color: rgba(236,72,153,0.3); background: rgba(236,72,153,0.05);">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <div class="status-dot" style="background: #f9a8d4; box-shadow: 0 0 8px #f9a8d4; width: 8px; height: 8px; border-radius: 50%;"></div> <span>Administrateur</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav">
+        <a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-arrow-left"></i> Retour Dashboard</a>
+        <a href="javascript:void(0);" onclick="switchAdminTab('users')" class="sidebar-link active" id="tab-btn-users"><i class="fa-solid fa-users"></i> Utilisateurs & Logs</a>
+        <a href="javascript:void(0);" onclick="switchAdminTab('customers')" class="sidebar-link" id="tab-btn-customers"><i class="fa-solid fa-gem"></i> Acheteurs</a>
+        <a href="javascript:void(0);" onclick="switchAdminTab('railway')" class="sidebar-link" id="tab-btn-railway"><i class="fa-solid fa-key"></i> Clés & API Railway</a>
+        <a href="javascript:void(0);" onclick="switchAdminTab('products')" class="sidebar-link" id="tab-btn-products"><i class="fa-solid fa-cart-shopping"></i> Boutique & Promos</a>
+        <a href="javascript:void(0);" onclick="switchAdminTab('mirage')" class="sidebar-link" id="tab-btn-mirage"><i class="fa-solid fa-sliders"></i> Mirage Control</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+      <!-- Header -->
+      <div style="margin-bottom: 32px;">
+        <h1 class="page-title">
+          <i class="fa-solid fa-crown"></i> <span class="gradient-text admin-gradient-text">Panel Admin</span>
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Gestion complète des utilisateurs et supervision du système.
+        </p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" style="margin-bottom: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Membres standard</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon gold"><i class="fa-solid fa-star"></i></div>
+          <div class="stat-value" id="stat-vips">—</div>
+          <div class="stat-label">Membres VIP</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon pink"><i class="fa-solid fa-crown"></i></div>
+          <div class="stat-value" id="stat-admins">—</div>
+          <div class="stat-label">Administrateurs</div>
+        </div>
+        <div class="stat-card" style="position: relative;">
+          <div class="stat-icon green" id="railway-status-icon"><i class="fa-solid fa-plug"></i></div>
+          <div class="stat-value" id="stat-railway" style="font-size: 1.2rem; font-weight: 700; color: #10b981;">Vérification...</div>
+          <div class="stat-label">API Railway</div>
+        </div>
+      </div>
+
+      <!-- Alert -->
+      <div id="admin-alert" style="display:none; margin-bottom: 24px;" class="alert"></div>
+
+    <!-- PANE 1: USERS & LOGS -->
+    <div id="pane-users" class="tab-pane">
+      <!-- Users Table -->
+      <div style="margin-bottom: 36px;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">👥 Gestion des utilisateurs</div>
+            <div class="section-sub" id="users-count" style="color: var(--text-muted); font-size: 0.85rem;">Chargement...</div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <input type="text" id="search-input" class="form-input" placeholder="🔍 Rechercher..." style="width:200px; padding: 8px 14px;" oninput="filterUsers()" />
+            <button class="btn btn-ghost btn-sm" onclick="loadData()">🔄 Actualiser</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="users-table">
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Discord ID</th>
+                <th>Rôle</th>
+                <th>Statut IP</th>
+                <th style="text-align: right; padding-right: 20px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 40px;">Chargement des données...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Audit Log -->
+      <div>
+        <div class="section-header" style="margin-bottom: 16px;">
+          <div onclick="toggleAuditLogs()" style="display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none;">
+            <i class="fa-solid fa-chevron-right" id="logs-toggle-icon" style="color: var(--accent-1); font-size: 1.1rem; transition: transform 0.3s ease;"></i>
+            <div>
+              <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">📋 Journal d'activité</div>
+              <div class="section-sub" style="color: var(--text-muted); font-size: 0.85rem;">100 dernières actions locales</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn btn-ghost btn-sm" onclick="toggleAuditLogs()" id="logs-toggle-btn">👁️ Déplier</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadLogs()">🔄 Rafraîchir</button>
+          </div>
+        </div>
+        <div class="table-wrapper" id="logs-table-wrapper" style="display: none;">
+          <!-- Filter Controls -->
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding: 12px 16px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border); margin-bottom: 8px;">
+            <div style="flex: 1; min-width: 200px;">
+              <input type="text" id="log-search" class="form-input" placeholder="🔍 Rechercher (utilisateur, IP, action, clé...)" style="width: 100%; padding: 8px 14px; font-size: 0.85rem;" oninput="filterAndRenderLogs()">
+            </div>
+            <div style="width: 240px;">
+              <select id="log-category-filter" class="form-input" style="width: 100%; padding: 8px 14px; font-size: 0.85rem; background-color: rgba(0,0,0,0.5); color: var(--text-primary); cursor: pointer;" onchange="filterAndRenderLogs()">
+                <option value="all">📁 Toutes les actions</option>
+                <option value="auth">🔐 Connexions / Inscriptions</option>
+                <option value="keys">🔑 Clés & Licences</option>
+                <option value="payments">💰 Paiements Stripe/PP</option>
+                <option value="admin">👑 Administration (Edits/Grades...)</option>
+                <option value="discord">👾 Rôles Discord</option>
+              </select>
+            </div>
+            <div>
+              <button class="btn btn-ghost btn-sm" onclick="clearLogFilters()" style="padding: 8px 16px; font-size: 0.85rem; border-color: rgba(255,255,255,0.15);">Réinitialiser</button>
+            </div>
+          </div>
+          <table id="logs-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Détails</th>
+                <th>Utilisateur</th>
+                <th>IP</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 40px;">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE: CUSTOMERS -->
+    <div id="pane-customers" class="tab-pane" style="display:none;">
+      <div style="margin-bottom: 36px;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">💎 Liste des Acheteurs</div>
+            <div class="section-sub" id="customers-count" style="color: var(--text-muted); font-size: 0.85rem;">Chargement...</div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <input type="text" id="search-customers-input" class="form-input" placeholder="🔍 Rechercher..." style="width:200px; padding: 8px 14px;" oninput="renderCustomers()" />
+            <button class="btn btn-ghost btn-sm" onclick="loadData()">🔄 Actualiser</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="customers-table">
+            <thead>
+              <tr>
+                <th>Acheteur</th>
+                <th>ID Boutique</th>
+                <th>Email de paiement</th>
+                <th>Key Fournie</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody">
+              <tr><td colspan="4" style="text-align:center; color: var(--text-muted); padding: 40px;">Chargement des données...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 2: RAILWAY API (FLASK) -->
+    <div id="pane-railway" class="tab-pane" style="display:none;">
+      <!-- Railway Control Grid -->
+      <div class="railway-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 32px;">
+        <!-- Card 1: Generate keys -->
+        <div class="railway-card">
+          <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent-3);">✨ Générer des clés Railway</div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" style="font-size: 0.8rem;">Nombre de clés (max 20)</label>
+            <input type="number" id="railway-gen-count" class="form-input" value="1" min="1" max="20" style="padding: 8px 12px;" />
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" style="font-size: 0.8rem;">Durée de validité</label>
+            <select id="railway-gen-duration-preset" class="form-input" onchange="toggleCustomDurationInput('gen')" style="padding: 8px 12px; background-color: var(--card-bg, #1a1a2e); color: var(--text-primary, #ffffff); cursor: pointer; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+              <option value="unlimited">♾️ Illimité</option>
+              <option value="1">📅 1 Jour</option>
+              <option value="3">📅 3 Jours</option>
+              <option value="7">📅 1 Semaine (7 jours)</option>
+              <option value="30">📅 1 Mois (30 jours)</option>
+              <option value="custom">✏️ Personnalisé...</option>
+            </select>
+          </div>
+          <div class="form-group" id="railway-gen-custom-container" style="display: none; margin-bottom: 16px; transition: all 0.3s ease;">
+            <label class="form-label" style="font-size: 0.8rem;">Durée de validité (jours)</label>
+            <input type="number" id="railway-gen-days" class="form-input" placeholder="Nombre de jours" style="padding: 8px 12px;" min="1" />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="generateRailwayKeys()" id="railway-gen-btn">Générer les clés</button>
+        </div>
+
+        <!-- Card 2: Add Custom key -->
+        <div class="railway-card">
+          <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--accent-3);">🔑 Ajouter une clé personnalisée</div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" style="font-size: 0.8rem;">Nom du code (la clé)</label>
+            <input type="text" id="railway-add-code" class="form-input" placeholder="ex: mon_code_special" style="padding: 8px 12px;" />
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" style="font-size: 0.8rem;">Durée de validité</label>
+            <select id="railway-add-duration-preset" class="form-input" onchange="toggleCustomDurationInput('add')" style="padding: 8px 12px; background-color: var(--card-bg, #1a1a2e); color: var(--text-primary, #ffffff); cursor: pointer; border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;">
+              <option value="unlimited">♾️ Illimité</option>
+              <option value="1">📅 1 Jour</option>
+              <option value="3">📅 3 Jours</option>
+              <option value="7">📅 1 Semaine (7 jours)</option>
+              <option value="30">📅 1 Mois (30 jours)</option>
+              <option value="custom">✏️ Personnalisé...</option>
+            </select>
+          </div>
+          <div class="form-group" id="railway-add-custom-container" style="display: none; margin-bottom: 16px; transition: all 0.3s ease;">
+            <label class="form-label" style="font-size: 0.8rem;">Durée de validité (jours)</label>
+            <input type="number" id="railway-add-days" class="form-input" placeholder="Nombre de jours" style="padding: 8px 12px;" min="1" />
+          </div>
+          <button class="btn btn-primary btn-full" onclick="addRailwayKey()" id="railway-add-btn">Ajouter la clé</button>
+        </div>
+
+        <!-- Card 3: Ban IP -->
+        <div class="railway-card">
+          <div style="font-size: 1.1rem; font-weight: 700; margin-bottom: 12px; color: var(--error);">🚫 Bannir une adresse IP</div>
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label class="form-label" style="font-size: 0.8rem;">Adresse IP</label>
+            <input type="text" id="railway-ban-ip" class="form-input" placeholder="ex: 127.0.0.1" style="padding: 8px 12px;" />
+          </div>
+          <button class="btn btn-danger btn-full" onclick="banRailwayIP()" id="railway-ban-btn">Bannir l'IP</button>
+        </div>
+      </div>
+
+      <!-- Railway Keys Table -->
+      <div style="margin-bottom: 36px;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">🔑 Clés enregistrées sur Railway</div>
+            <div class="section-sub" id="railway-keys-count" style="color: var(--text-muted); font-size: 0.85rem;">Chargement...</div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="text" id="search-keys-input" class="form-input" placeholder="🔍 Rechercher une clé..." style="width: 220px; padding: 8px 14px;" oninput="filterRailwayKeys()" />
+            <button class="btn btn-danger btn-sm" id="bulk-delete-keys-btn" onclick="bulkDeleteSelectedKeys()" style="display: none; background: linear-gradient(135deg, #ef4444, #dc2626); border-color: #ef4444;">🗑️ Supprimer la sélection</button>
+            <button class="btn btn-danger btn-sm" onclick="resetAllRailwayLocks()">🔓 Libérer toutes les clés</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadRailwayData()">🔄 Actualiser</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 40px; text-align: center;"><input type="checkbox" id="select-all-keys" onchange="toggleSelectAllKeys(this)"></th>
+                <th>Code / Key</th>
+                <th>IP Verrouillée</th>
+                <th>Joueur FiveM / Nom</th>
+                <th>Expiration</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="railway-keys-tbody">
+              <tr><td colspan="6" style="text-align:center; color: var(--text-muted); padding: 40px;">Chargement des clés Railway...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="railway-keys-expand-container" style="display: none; text-align: center; margin-top: 16px;">
+          <button id="railway-keys-expand-btn" class="btn btn-ghost btn-sm" onclick="toggleRailwayKeysExpand()" style="border-color: rgba(168, 85, 247, 0.3);">
+            👁️ Déplier les clés
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Banned IPs & Logs Grid -->
+      <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;">
+        <!-- Banned IPs -->
+        <div>
+          <div class="section-header" style="margin-bottom: 16px;">
+            <div class="section-title" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">🚫 IPs Bannies</div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Adresse IP</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="railway-ips-tbody">
+                <tr><td colspan="2" style="text-align:center; color: var(--text-muted); padding: 20px;">Aucune IP bannie.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Railway Logs -->
+        <div>
+          <div class="section-header" style="margin-bottom: 16px;">
+            <div class="section-title" style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">📋 Logs d'activité Railway</div>
+          </div>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Détails</th>
+                  <th>IP</th>
+                  <th>Clé</th>
+                </tr>
+              </thead>
+              <tbody id="railway-logs-tbody">
+                <tr><td colspan="4" style="text-align:center; color: var(--text-muted); padding: 20px;">Chargement des logs Railway...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="railway-logs-expand-container" style="display: none; text-align: center; margin-top: 16px;">
+            <button id="railway-logs-expand-btn" class="btn btn-ghost btn-sm" onclick="toggleRailwayLogsExpand()" style="border-color: rgba(168, 85, 247, 0.3);">
+              👁️ Déplier les logs
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PANE 3: PRODUCTS & PROMO CODES -->
+    <div id="pane-products" class="tab-pane" style="display:none;">
+      <!-- Section Boutique (Produits) -->
+      <div style="margin-bottom: 36px;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div>
+            <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">🛍️ Gestion des Produits</div>
+            <div class="section-sub" id="products-count" style="color: var(--text-muted); font-size: 0.85rem;">Chargement...</div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">➕ Ajouter un produit</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadProducts()">🔄 Actualiser</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table id="products-table">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Catégorie</th>
+                <th>Prix</th>
+                <th>Version</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr><td colspan="5" style="text-align:center; color: var(--text-muted); padding: 40px;">Chargement des produits...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section Codes Promotionnels -->
+      <div style="margin-bottom: 36px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary);">🏷️ Codes Promotionnels</div>
+            <div class="section-sub" id="promocodes-count" style="color: var(--text-muted); font-size: 0.85rem;">Chargement...</div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openPromoModal()">➕ Créer un code promo</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadPromocodes()">🔄 Actualiser</button>
+          </div>
+        </div>
+
+        <!-- Mini Stats & Search Bar -->
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 16px; flex-wrap: wrap;">
+          <div style="display: flex; gap: 10px; flex: 1; max-width: 500px;">
+            <input type="text" id="search-promos-input" class="form-input" placeholder="🔍 Rechercher un code..." oninput="filterPromocodes()" style="padding: 8px 14px; font-size: 0.85rem;" />
+            <select id="filter-promos-status" class="form-input" onchange="filterPromocodes()" style="padding: 8px 12px; font-size: 0.85rem; width: auto; min-width: 140px;">
+              <option value="all">Tous les statuts</option>
+              <option value="active">🟢 Actifs</option>
+              <option value="disabled">⏸️ Désactivés</option>
+              <option value="expired">🟡 Expirés</option>
+              <option value="depleted">🔴 Épuisés</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 12px; font-size: 0.82rem; color: var(--text-secondary);">
+            <span style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.25); padding: 4px 10px; border-radius: 6px; color: #10b981; font-weight: 600;" id="stat-active-promos">0 actif(s)</span>
+            <span style="background: rgba(168,85,247,0.1); border: 1px solid rgba(168,85,247,0.25); padding: 4px 10px; border-radius: 6px; color: var(--accent-1); font-weight: 600;" id="stat-total-uses">0 utilisation(s)</span>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="promocodes-table">
+            <thead>
+              <tr>
+                <th>Code</th>
+                <th>Remise</th>
+                <th>Produit Ciblé</th>
+                <th>Utilisations</th>
+                <th>Statut</th>
+                <th>Expiration</th>
+                <th style="text-align: right; padding-right: 20px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="promocodes-tbody">
+              <tr><td colspan="7" style="text-align:center; color: var(--text-muted); padding: 40px;">Chargement des codes promo...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 5: MIRAGE CONTROL CENTER -->
+    <div id="pane-mirage" class="tab-pane" style="display: none;">
+      <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <div class="section-title" style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+            <span>🎛️ Mirage Control Center</span>
+            <span class="badge" style="background: rgba(0, 95, 215, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 0.7rem; padding: 2px 8px;">STUDIO V2</span>
+          </div>
+          <div class="section-sub" style="color: var(--text-muted); font-size: 0.85rem;">Contrôle unifié des Bannières, Palette & Synchronisation FiveM</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <a href="mirage-control.html" target="_blank" class="btn btn-ghost btn-sm" style="border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
+            <i class="fa-solid fa-up-right-from-square"></i> Ouvrir dans un nouvel onglet
+          </a>
+          <button class="btn btn-ghost btn-sm" onclick="reloadMirageFrame()">
+            <i class="fa-solid fa-rotate-right"></i> Actualiser
+          </button>
+        </div>
+      </div>
+
+      <div class="glass" style="border-radius: var(--radius-lg); overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <iframe id="mirage-iframe" src="mirage-control.html" style="width: 100%; height: calc(100vh - 230px); min-height: 850px; border: none; display: block; background: #080a10;" loading="lazy"></iframe>
+      </div>
+    </div>
+  </main>
+</div>
+
+  <!-- MODAL: User Profile Details -->
+  <div class="modal-backdrop" id="user-profile-modal">
+    <div class="modal" style="max-width: 540px; border: 1px solid var(--accent-1); box-shadow: 0 0 35px rgba(168,85,247,0.2);">
+      <div class="modal-title" style="display: flex; align-items: center; justify-content: space-between;">
+        <span>👤 Profil Utilisateur</span>
+        <span id="uprofile-badge-role"></span>
+      </div>
+
+      <!-- Profile Header / Banner -->
+      <div class="user-profile-header" style="display: flex; gap: 16px; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+        <div style="position: relative; width: 68px; height: 68px; flex-shrink: 0;">
+          <img id="uprofile-avatar" src="" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--bg-card-hover); border: 2px solid rgba(255,255,255,0.1);" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png';" />
+          <img id="uprofile-avatar-decoration" src="" style="display: none; position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; pointer-events: none; object-fit: contain; z-index: 2;" />
+        </div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="uprofile-username" style="font-size: 1.3rem; font-weight: 700; color: var(--text-primary);"></span>
+            <span id="uprofile-is-self" class="badge" style="background: rgba(168,85,247,0.2); color: var(--accent-1); font-size: 0.7rem; display: none;">(Vous)</span>
+          </div>
+          <div style="color: var(--text-secondary); font-size: 0.82rem; margin-top: 3px;">
+            <i class="fa-regular fa-calendar" style="margin-right: 4px; opacity: 0.7;"></i> Membre depuis le <span id="uprofile-created-at" style="color: var(--text-primary); font-weight: 500;"></span>
+          </div>
+          <div style="margin-top: 4px; font-family: monospace; font-size: 0.78rem; color: var(--accent-1);" id="uprofile-shop-id"></div>
+        </div>
+      </div>
+
+      <!-- Info Grid -->
+      <div class="user-profile-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px;">
+        <!-- Discord ID -->
+        <div class="profile-info-box" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">ID Discord</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+            <code id="uprofile-discord-id" style="font-family: monospace; color: var(--text-primary); font-size: 0.85rem; word-break: break-all;"></code>
+            <button class="btn btn-ghost btn-xs" onclick="copyProfileField('uprofile-discord-id', this)" title="Copier l'ID Discord" style="padding: 2px 6px; font-size: 0.7rem;">📋</button>
+          </div>
+        </div>
+
+        <!-- Role -->
+        <div class="profile-info-box" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Grade / Rôle</div>
+          <div id="uprofile-role-display" style="font-size: 0.9rem; font-weight: 600;"></div>
+        </div>
+
+        <!-- Clé Discord / Railway -->
+        <div class="profile-info-box" style="grid-column: 1 / -1; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Clé d'activation (Key)</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div id="uprofile-key" style="font-family: monospace; color: var(--accent-1); font-size: 0.88rem; word-break: break-all;"></div>
+            <button id="uprofile-copy-key-btn" class="btn btn-ghost btn-xs" onclick="copyProfileKey(this)" title="Copier la clé" style="padding: 2px 8px; font-size: 0.75rem; display: none;">📋 Copier</button>
+          </div>
+        </div>
+
+        <!-- IP Railway -->
+        <div class="profile-info-box" style="grid-column: 1 / -1; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 6px;">IP Verrouillée (Railway)</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div id="uprofile-ip-display" style="display: flex; align-items: center; gap: 8px;"></div>
+            <div id="uprofile-ip-actions" style="display: flex; gap: 6px;"></div>
+          </div>
+        </div>
+
+        <!-- Paiement / Statut -->
+        <div class="profile-info-box" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Moyen de Paiement</div>
+          <div id="uprofile-payment-method" style="font-size: 0.85rem;"></div>
+        </div>
+
+        <!-- Statut Accès -->
+        <div class="profile-info-box" style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px;">
+          <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Statut Accès</div>
+          <div id="uprofile-access-status" style="font-size: 0.85rem;"></div>
+        </div>
+      </div>
+
+      <!-- Actions Buttons inside Modal -->
+      <div class="modal-actions" style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; gap: 10px; flex-wrap: wrap;">
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-ghost btn-sm" id="uprofile-edit-btn" onclick="openEditFromProfile()">✏️ Modifier</button>
+          <button class="btn btn-danger btn-sm" id="uprofile-delete-btn" onclick="openDeleteFromProfile()">🗑️ Supprimer</button>
+        </div>
+        <button class="btn btn-ghost" onclick="closeModal('user-profile-modal')">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Delete -->
+  <div class="modal-backdrop" id="delete-modal">
+    <div class="modal">
+      <div class="modal-title" style="color: var(--error);">🗑️ Supprimer l'utilisateur</div>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Êtes-vous sûr de vouloir supprimer <strong id="delete-username" style="color: var(--text-primary);">—</strong> ?
+        Cette action est <strong>irréversible</strong> et supprimera également son compte local.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('delete-modal')">Annuler</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit User -->
+  <div class="modal-backdrop" id="edit-user-modal">
+    <div class="modal">
+      <div class="modal-title">✏️ Modifier l'utilisateur</div>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+        Modifiez les informations locales du compte utilisateur.
+      </p>
+      
+      <input type="hidden" id="edit-user-id" value="" />
+      
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-username">Nom d'utilisateur</label>
+        <input id="edit-username" type="text" class="form-input" placeholder="Pseudo" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-discord-id">ID Discord</label>
+        <input id="edit-discord-id" type="text" class="form-input" placeholder="ID Discord" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-discord-key">Clé Discord (Key)</label>
+        <input id="edit-discord-key" type="text" class="form-input" placeholder="Clé d'inscription (laisser vide si aucune)" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label class="form-label" for="edit-role">Rôle du compte</label>
+        <select id="edit-role" class="form-input">
+          <option value="user">👤 Utilisateur standard</option>
+          <option value="vip">⭐ VIP</option>
+          <option value="admin">👑 Administrateur</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-user-modal')">Annuler</button>
+        <button class="btn btn-primary" onclick="submitEditUser()" id="edit-user-btn">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Product -->
+  <div class="modal-backdrop" id="edit-product-modal">
+    <div class="modal" style="max-width: 600px; max-height: 90vh; overflow-y: auto;">
+      <div class="modal-title">✏️ Produit</div>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+        Gérer les informations du produit pour la boutique.
+      </p>
+      
+      <!-- hidden specific _id -->
+      <input type="hidden" id="edit-product-_id" value="" />
+      
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-id">ID Interne (ex: ghost_lua)</label>
+        <input id="edit-product-id" type="text" class="form-input" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-name">Nom du Produit</label>
+        <input id="edit-product-name" type="text" class="form-input" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-category">Catégorie</label>
+        <select id="edit-product-category" class="form-input">
+          <option value="utilities">Utilitaires</option>
+          <option value="jobs">Jobs & Illégal</option>
+          <option value="ui">Interfaces (UI)</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-price">Prix (€)</label>
+        <input id="edit-product-price" type="number" step="0.01" class="form-input" required />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-image">Image (Nom fichier ou URL)</label>
+        <input id="edit-product-image" type="text" class="form-input" placeholder="ghost_lua.jpg" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-link">Lien Stripe / Paiement</label>
+        <input id="edit-product-link" type="text" class="form-input" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-short">Description courte</label>
+        <input id="edit-product-short" type="text" class="form-input" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="edit-product-long">Description longue</label>
+        <textarea id="edit-product-long" class="form-input" rows="3"></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label class="form-label" for="edit-product-features">Fonctionnalités (séparées par des virgules)</label>
+        <textarea id="edit-product-features" class="form-input" rows="2"></textarea>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label class="form-label" for="edit-product-frameworks">Frameworks / Tags (séparés par des virgules)</label>
+        <input id="edit-product-frameworks" type="text" class="form-input" placeholder="ex: GTA V, FiveM, Online, QB, ESX, QBOX" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-product-modal')">Annuler</button>
+        <button class="btn btn-primary" onclick="submitEditProduct()" id="edit-product-btn">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Delete Product -->
+  <div class="modal-backdrop" id="delete-product-modal">
+    <div class="modal">
+      <div class="modal-title" style="color: var(--error);">🗑️ Supprimer le produit</div>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Êtes-vous sûr de vouloir supprimer <strong id="delete-product-name" style="color: var(--text-primary);">—</strong> ?
+        Cette action est <strong>irréversible</strong>.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('delete-product-modal')">Annuler</button>
+        <button class="btn btn-danger" onclick="confirmDeleteProduct()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Edit Promo Code -->
+  <div class="modal-backdrop" id="edit-promo-modal">
+    <div class="modal" style="max-width: 520px;">
+      <div class="modal-title" id="promo-modal-title">🏷️ Créer un Code Promo</div>
+      <p style="color: var(--text-secondary); font-size: 0.85rem; margin-bottom: 16px;">
+        Configurez une réduction applicable sur la boutique avec des conditions personnalisées.
+      </p>
+      
+      <input type="hidden" id="edit-promo-_id" value="" />
+      
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="edit-promo-code">Code promotionnel</label>
+        <div style="display: flex; gap: 8px;">
+          <input id="edit-promo-code" type="text" class="form-input" placeholder="ex: GHOST25" required style="text-transform: uppercase; font-family: monospace; font-weight: 700; letter-spacing: 1px;" />
+          <button type="button" class="btn btn-ghost btn-sm" onclick="generateRandomPromoCode()" style="white-space: nowrap; padding: 0 12px;" title="Générer un code aléatoire">🎲 Générer</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-promo-type">Type de remise</label>
+          <select id="edit-promo-type" class="form-input" onchange="updatePromoValuePlaceholder()">
+            <option value="percentage">Pourcentage (%)</option>
+            <option value="fixed">Montant fixe (€)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-promo-value">Valeur de la remise</label>
+          <div style="position: relative;">
+            <input id="edit-promo-value" type="number" step="any" min="0.01" class="form-input" placeholder="ex: 20" required />
+            <span id="promo-unit-label" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--accent-1); font-weight: 700;">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="edit-promo-target">Produit concerné</label>
+        <select id="edit-promo-target" class="form-input">
+          <option value="all">🌐 Tous les produits de la boutique</option>
+          <option value="ghost_lua">👻 Ghost Lua</option>
+          <option value="ghost_vip">⭐ GHOST V.I.P</option>
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+        <div class="form-group">
+          <label class="form-label" for="edit-promo-max-uses">Nombre max d'utilisations</label>
+          <input id="edit-promo-max-uses" type="number" min="1" class="form-input" placeholder="Illimité" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-promo-min-amount">Montant minimum d'achat (€)</label>
+          <input id="edit-promo-min-amount" type="number" step="any" min="0" class="form-input" placeholder="Aucun minimum" />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label" for="edit-promo-expiry">Date d'expiration</label>
+        <input id="edit-promo-expiry" type="date" class="form-input" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--text-primary); font-size: 0.9rem; font-weight: 500;">
+          <input type="checkbox" id="edit-promo-active" checked style="width: 16px; height: 16px; accent-color: var(--accent-1); cursor: pointer;" />
+          Code promo actif (utilisable immédiatement par les clients)
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('edit-promo-modal')">Annuler</button>
+        <button class="btn btn-primary" id="edit-promo-btn" onclick="submitEditPromo()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Confirm Delete Promo Code -->
+  <div class="modal-backdrop" id="delete-promo-modal">
+    <div class="modal">
+      <div class="modal-title" style="color: var(--error);">🗑️ Supprimer le Code Promo</div>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">
+        Êtes-vous sûr de vouloir supprimer le code promo <strong id="delete-promo-name" style="color: var(--text-primary);">—</strong> ?
+        Cette action est irréversible.
+      </p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('delete-promo-modal')">Annuler</button>
+        <button class="btn btn-danger" onclick="confirmDeletePromo()">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Customer Details -->
+  <div class="modal-backdrop" id="customer-details-modal">
+    <div class="modal" style="max-width: 500px; border: 1px solid var(--accent-1); box-shadow: 0 0 30px rgba(168,85,247,0.15);">
+      <div class="modal-title">👤 Détails de l'Acheteur</div>
+      
+      <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border);">
+        <div style="position: relative; width: 64px; height: 64px; flex-shrink: 0;">
+          <img id="detail-avatar" src="" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--bg-card-hover);" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png';" />
+          <img id="detail-avatar-decoration" src="" style="display: none; position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; pointer-events: none; object-fit: contain; z-index: 2;" />
+        </div>
+        <div>
+          <div id="detail-username" style="font-size: 1.2rem; font-weight: 700; color: var(--text-primary);"></div>
+          <div id="detail-role" style="margin-top: 4px;"></div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">ID Boutique</div>
+          <div id="detail-shop-id" style="font-family: monospace; color: var(--accent-1); font-weight: bold;"></div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Discord ID</div>
+          <div id="detail-discord-id" style="font-family: monospace; color: var(--text-primary);"></div>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Email de paiement</div>
+          <div id="detail-email" style="color: var(--text-primary);"></div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Payé le</div>
+          <div id="detail-paid-at" style="color: var(--text-primary);"></div>
+        </div>
+        <div>
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Créé le</div>
+          <div id="detail-created-at" style="color: var(--text-primary);"></div>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Moyen de paiement</div>
+          <div id="detail-payment-method"></div>
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Key Fournie</div>
+          <div id="detail-key"></div>
+        </div>
+        <div style="grid-column: 1 / -1; display:none;" id="detail-paypal-note-row">
+          <div style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px;">Note PayPal en attente</div>
+          <div id="detail-paypal-note" style="font-family: monospace; color: #f59e0b;"></div>
+        </div>
+      </div>
+
+      <!-- Transactions History -->
+      <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span>💳 Historique Transactions</span>
+          </div>
+          <span id="detail-tx-count" class="badge" style="background: rgba(168,85,247,0.15); color: var(--accent-1); font-size: 0.75rem; padding: 2px 8px;">0</span>
+        </div>
+        <div style="overflow: hidden; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(0, 0, 0, 0.2);">
+          <div style="max-height: 160px; overflow-y: auto;">
+          <table style="font-size: 0.8rem; width: 100%; margin: 0; border-collapse: collapse;">
+            <thead>
+              <tr style="background: rgba(255, 255, 255, 0.02);">
+                <th style="padding: 8px 12px; font-size: 0.7rem; color: var(--text-muted); font-weight: bold; border-bottom: 1px solid var(--border);">Date</th>
+                <th style="padding: 8px 12px; font-size: 0.7rem; color: var(--text-muted); font-weight: bold; border-bottom: 1px solid var(--border);">Type</th>
+                <th style="padding: 8px 12px; font-size: 0.7rem; color: var(--text-muted); font-weight: bold; border-bottom: 1px solid var(--border);">Détails</th>
+              </tr>
+            </thead>
+            <tbody id="detail-transactions-tbody">
+              <tr>
+                <td colspan="3" style="text-align: center; padding: 16px; color: var(--text-muted);">Chargement...</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('customer-details-modal')">Fermer</button>
+        <button class="btn btn-primary" id="confirm-paypal-btn" onclick="confirmPaypalPayment()" style="display:none; background: linear-gradient(135deg,#22c55e,#16a34a); border-color: #22c55e;">
+          ✅ Confirmer paiement PayPal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/toast.js"></script>
+  <script src="js/admin.js?v=23"></script>
+</body>
+</html>

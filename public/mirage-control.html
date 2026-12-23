@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ghost Mirage Control — Studio Pro Cloud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@700;900&family=Dancing+Script:wght@700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Montserrat:wght@800;900&family=Orbitron:wght@700;900&family=Permanent+Marker&family=Russo+One&display=swap" rel="stylesheet">
+  <style>
+    @property --border-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @keyframes borderSweep {
+      0% { --border-angle: 0deg; }
+      100% { --border-angle: 360deg; }
+    }
+    @keyframes borderPulse {
+      0% { opacity: 0.65; box-shadow: 0 0 10px rgba(var(--theme-color-rgb), 0.3); }
+      100% { opacity: 1; box-shadow: 0 0 30px rgba(var(--theme-color-rgb), 0.9); }
+    }
+    :root {
+      --theme-color: #0070f3;
+      --theme-color-rgb: 0, 112, 243;
+      --font-title: 'Inter', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: #07090e;
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(var(--theme-color-rgb), 0.16) 0%, transparent 60%),
+        radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.10) 0%, transparent 50%),
+        radial-gradient(circle at 15% 70%, rgba(0, 112, 243, 0.08) 0%, transparent 45%);
+    }
+    .glass-card {
+      background: rgba(13, 17, 26, 0.88);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(var(--theme-color-rgb), 0.35);
+    }
+    .border-anim {
+      position: relative;
+      border-radius: 12px;
+      padding: 2px;
+      background: conic-gradient(from var(--border-angle),
+        rgba(var(--theme-color-rgb), 0.15) 0deg,
+        rgba(var(--theme-color-rgb), 0.15) 150deg,
+        var(--theme-color) 240deg,
+        #ffffff 290deg,
+        var(--theme-color) 330deg,
+        rgba(var(--theme-color-rgb), 0.15) 360deg
+      );
+      animation: borderSweep 3.2s linear infinite;
+      box-shadow: 0 0 20px rgba(var(--theme-color-rgb), 0.4);
+    }
+    .border-glow {
+      position: relative;
+      border-radius: 12px;
+      padding: 2px;
+      background: var(--theme-color);
+      animation: borderPulse 2s ease-in-out infinite alternate;
+    }
+    .border-solid {
+      position: relative;
+      border-radius: 12px;
+      padding: 2px;
+      background: var(--theme-color);
+      box-shadow: 0 0 12px rgba(var(--theme-color-rgb), 0.35);
+    }
+    .border-off {
+      position: relative;
+      border-radius: 12px;
+      padding: 1px;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+    #toastContainer {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 10px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    .toast-msg {
+      background: rgba(13, 17, 26, 0.98);
+      border: 1px solid rgba(var(--theme-color-rgb), 0.4);
+      box-shadow: 0 15px 35px -5px rgba(0,0,0,0.8), 0 0 20px rgba(var(--theme-color-rgb), 0.4);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      animation: toastIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: auto;
+    }
+    @keyframes toastIn {
+      from { transform: translateY(20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    input[type=range] {
+      accent-color: var(--theme-color);
+    }
+  </style>
+</head>
+<body class="p-4 md:p-6 lg:p-8 flex flex-col items-center">
+
+  <!-- ========================================================================= -->
+  <!-- BARRE SUPÉRIEURE (TOPBAR CLOUD GHOST)                                      -->
+  <!-- ========================================================================= -->
+  <header class="w-full max-w-7xl flex flex-col md:flex-row items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-800/80">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-transform hover:scale-105" style="background: linear-gradient(135deg, var(--theme-color), #8b5cf6); box-shadow: 0 0 25px rgba(var(--theme-color-rgb), 0.5);">
+        <i class="fa-solid fa-sliders text-white text-xl"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-xl text-white tracking-tight">MIRAGE CONTROL CENTER</h1>
+          <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-950/90 border border-blue-700/60 text-blue-300 font-bold tracking-wider">CLOUD PRO</span>
+        </div>
+        <p class="text-xs text-slate-400">Contrôle FiveM en direct • Profils par Clé & Synchronisation Cloud</p>
+      </div>
+    </div>
+
+    <!-- Profil & Sauvegarde Cloud -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl shadow-inner">
+        <span class="text-xs text-slate-300 font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-user-tag text-blue-400"></i> Profil :
+        </span>
+        <select id="selectProfileTarget" onchange="onProfileTargetChanged(this.value)" class="bg-slate-950 border border-slate-700 text-white rounded-lg px-2.5 py-1 text-xs font-mono font-medium outline-none focus:border-blue-400 cursor-pointer">
+          <option value="global">🌐 Global (Tous les joueurs)</option>
+        </select>
+      </div>
+
+      <div id="statusBadge" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/90 border border-emerald-900/40 text-emerald-300 shadow-inner">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]"></span>
+        <span id="statusText">Cloud Actif</span>
+      </div>
+
+      <button onclick="saveCloudConfig(true)" class="px-4 py-2 rounded-xl text-xs font-bold text-white transition-all shadow-lg flex items-center gap-2 hover:scale-105" style="background: linear-gradient(135deg, var(--theme-color), #6366f1); box-shadow: 0 0 20px rgba(var(--theme-color-rgb), 0.45);">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span>Enregistrer Cloud</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- GRILLE PRINCIPALE (2 COLONNES)                                            -->
+  <!-- ========================================================================= -->
+  <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- ───────────────────────────────────────────────────────────────────────── -->
+    <!-- COLONNE GAUCHE (5 col) : APERÇU FIDÈLE AU VRAI MENU FIVEM                 -->
+    <!-- ───────────────────────────────────────────────────────────────────────── -->
+    <div class="lg:col-span-5 flex flex-col gap-4">
+      
+      <div class="glass-card rounded-2xl p-4 md:p-5 shadow-2xl relative overflow-hidden">
+        
+        <!-- En-tête de l'aperçu avec onglets -->
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800/80">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full animate-ping" style="background: var(--theme-color);"></span>
+            <span class="font-bold text-sm text-white flex items-center gap-1.5">
+              <span>🎮</span> Rendu FiveM en Direct
+            </span>
+          </div>
+          <div class="flex items-center bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs">
+            <button id="tabMenu" onclick="switchView('menu')" class="px-3 py-1 rounded-lg font-semibold text-white bg-blue-600 transition shadow">Menu</button>
+            <button id="tabFreecam" onclick="switchView('freecam')" class="px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition">Freecam</button>
+            <button id="tabLoading" onclick="switchView('loading')" class="px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition">Loading</button>
+          </div>
+        </div>
+
+        <!-- Style de Bordure -->
+        <div class="flex items-center justify-between bg-slate-900/60 p-2 rounded-xl border border-slate-800/80 mb-3 text-xs">
+          <span class="text-slate-400 font-medium text-[11px] flex items-center gap-1">
+            <i class="fa-solid fa-border-all text-blue-400"></i> Bordure Menu :
+          </span>
+          <div class="flex gap-1">
+            <button id="btnBrdAnim" onclick="setBorderStyle('anim')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-[10px] transition shadow">Animée</button>
+            <button id="btnBrdGlow" onclick="setBorderStyle('glow')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-medium text-[10px] transition">Glow</button>
+            <button id="btnBrdSolid" onclick="setBorderStyle('solid')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-medium text-[10px] transition">Fixe</button>
+            <button id="btnBrdOff" onclick="setBorderStyle('off')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-medium text-[10px] transition">OFF</button>
+          </div>
+        </div>
+
+        <!-- 1. VUE MENU FIVEM (EXACTE COMME SUR LA PHOTO DE L'UTILISATEUR) -->
+        <div id="viewMenu" class="flex flex-col items-center">
+          <div id="menuFrame" class="w-full max-w-[360px] border-anim rounded-[14px] transition-all">
+            <div class="w-full bg-[#000000] rounded-[12px] overflow-hidden flex flex-col relative shadow-2xl">
+              
+              <!-- Bannière Menu avec l'image exacte de l'utilisateur -->
+              <div class="relative w-full h-[120px] bg-black overflow-hidden flex items-center justify-center">
+                <img id="liveBannerImg" crossorigin="anonymous" src="https://i.imgur.com/tg5UQQ9.jpeg" alt="Bannière" class="w-full h-full object-cover brightness-105 transition-all duration-300">
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent pointer-events-none"></div>
+
+                <!-- Overlay Titre MIRAGE Fixe sur la bannière -->
+                <div id="mirageBannerTitle" class="absolute inset-0 flex items-center justify-center pointer-events-none select-none transition-all duration-200 z-10">
+                  <span id="mirageTitleText" class="font-black uppercase tracking-[6px] text-white" style="font-family: 'Orbitron', sans-serif; font-size: 28px; text-shadow: 0 0 10px var(--theme-color), 0 0 20px var(--theme-color), 0 0 35px var(--theme-color);">MIRAGE</span>
+                </div>
+
+                <!-- Overlay Badge Nom (NEGRO / personnalisé) -->
+                <div id="bannerOverlay" class="absolute inset-0 flex flex-col items-start justify-end p-2.5 pointer-events-none transition-opacity duration-300 z-20">
+                  <div class="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md border border-white/10 shadow-lg">
+                    <span class="w-2 h-2 rounded-full" style="background: var(--theme-color); box-shadow: 0 0 6px var(--theme-color);"></span>
+                    <span id="bannerOverlayText" class="font-bold tracking-widest text-[10px] text-white uppercase" style="font-family: var(--font-title);">NEGRO</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Titre Catégorie : Settings - Render -->
+              <div class="py-2.5 bg-[#000000] text-center border-b border-neutral-900">
+                <span class="text-white font-bold text-sm tracking-wide">Settings - Render</span>
+              </div>
+
+              <!-- Contenu du menu avec barre de défilement bleue latérale -->
+              <div class="relative flex bg-[#000000]">
+                <!-- Barre de scroll bleue à gauche comme sur la photo -->
+                <div class="w-2.5 py-2 pl-1 flex flex-col items-center">
+                  <div class="w-1.5 h-16 rounded-full" style="background: var(--theme-color); box-shadow: 0 0 8px rgba(var(--theme-color-rgb), 0.6);"></div>
+                </div>
+
+                <!-- Liste des items -->
+                <div class="flex-1 p-2 space-y-1.5 text-xs text-white">
+                  <!-- Item 1: Slider Menu Size -->
+                  <div class="px-3 py-2 rounded-lg flex items-center justify-between font-semibold bg-neutral-950/80">
+                    <span>Menu Size</span>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-mono text-neutral-300">0.85</span>
+                      <div class="w-16 h-1 bg-neutral-800 rounded relative">
+                        <div class="h-1 rounded" style="width: 75%; background: var(--theme-color);"></div>
+                        <div class="w-2 h-3 bg-white rounded-sm absolute top-1/2 -translate-y-1/2" style="left: 70%;"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Item 2: Reset Scale -->
+                  <div class="px-3 py-2 rounded-lg flex items-center justify-between font-semibold bg-neutral-950/80">
+                    <span>Reset Scale</span>
+                  </div>
+
+                  <!-- Item 3: Position [Gauche] -->
+                  <div class="px-3 py-2 rounded-lg flex items-center justify-between font-semibold bg-neutral-950/80">
+                    <span>Position</span>
+                    <span class="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-950/90 text-blue-300 border border-blue-800/60" style="background: rgba(var(--theme-color-rgb), 0.25); color: #fff; border-color: rgba(var(--theme-color-rgb), 0.5);">Gauche</span>
+                  </div>
+
+                  <!-- Item 4: Banner Style [Perso] -->
+                  <div class="px-3 py-2 rounded-lg flex items-center justify-between font-semibold bg-neutral-950/80">
+                    <span>Banner Style</span>
+                    <span class="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-950/90 text-blue-300 border border-blue-800/60" style="background: rgba(var(--theme-color-rgb), 0.25); color: #fff; border-color: rgba(var(--theme-color-rgb), 0.5);">Perso</span>
+                  </div>
+
+                  <!-- Item 5: Actualiser Bannière & Thème (Actif avec bordure bleue) -->
+                  <div class="px-3 py-2 rounded-lg flex items-center justify-between font-bold text-white shadow-md transition-all" style="background: rgba(var(--theme-color-rgb), 0.2); border: 1.5px solid var(--theme-color); box-shadow: 0 0 14px rgba(var(--theme-color-rgb), 0.35);">
+                    <span>Actualiser Banniere &amp; Theme</span>
+                  </div>
+
+                  <!-- Item 6: Selection [New] -->
+                  <div class="px-3 py-2 rounded-lg flex items-center justify-between font-semibold bg-neutral-950/80">
+                    <span>Selection</span>
+                    <span class="px-3 py-0.5 rounded-full text-[11px] font-semibold bg-blue-950/90 text-blue-300 border border-blue-800/60" style="background: rgba(var(--theme-color-rgb), 0.25); color: #fff; border-color: rgba(var(--theme-color-rgb), 0.5);">New</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bas du menu : .gg/mirage et 5 / 10 -->
+              <div class="px-3 py-1.5 bg-[#000000] border-t border-neutral-900 flex items-center justify-between text-[11px] font-bold text-neutral-400">
+                <span>.gg/mirage</span>
+                <span class="text-neutral-200">5 / 10</span>
+              </div>
+
+              <!-- Hint Bar avec touches F12 / Q / E comme sur la photo -->
+              <div class="p-2 bg-[#000000] border-t border-neutral-900 flex items-center justify-between text-[10px] text-neutral-300">
+                <div class="flex items-center gap-1.5 bg-neutral-900/90 px-2.5 py-1 rounded-lg border border-neutral-800">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-white" style="background: var(--theme-color);">F12</span>
+                  <span>Bind</span>
+                </div>
+                <div class="flex items-center gap-1 bg-neutral-900/90 px-2.5 py-1 rounded-lg border border-neutral-800">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-800 border border-neutral-700 text-white">Q</span>
+                  <span>/</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-neutral-800 border border-neutral-700 text-white">E</span>
+                  <span>Switch Tab</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. VUE FREECAM -->
+        <div id="viewFreecam" class="hidden flex flex-col items-center">
+          <div class="w-full max-w-[360px] bg-black rounded-2xl border border-neutral-800 p-4 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
+            <div class="w-12 h-12 rounded-full border-2 border-dashed border-slate-700 flex items-center justify-center opacity-70 mb-3" style="border-color: var(--theme-color);">
+              <span class="w-1.5 h-1.5 rounded-full" style="background: var(--theme-color);"></span>
+            </div>
+            <div class="text-[28px] font-extrabold tracking-tight text-white mb-2" style="text-shadow: 0 0 16px rgba(var(--theme-color-rgb), 0.75);">Freecam Active</div>
+            <div class="px-3.5 py-1.5 rounded-full font-mono text-[16px] font-bold tracking-wider text-white shadow-lg flex items-center gap-2" style="background: var(--theme-color);">
+              <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
+              <span>1 / 12</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. VUE LOADING SCREEN -->
+        <div id="viewLoading" class="hidden flex flex-col items-center">
+          <div class="w-full max-w-[360px] bg-transparent rounded-2xl p-4 flex flex-col items-center justify-center min-h-[300px] relative border border-neutral-800">
+            <div class="relative w-28 h-28 flex items-center justify-center mb-4">
+              <div class="absolute inset-0 rounded-full border-2 border-transparent animate-spin" style="border-top-color: var(--theme-color); border-right-color: var(--theme-color); animation-duration: 2.5s;"></div>
+              <div class="w-14 h-14 rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center bg-black border border-white/20">
+                <img id="liveLoadingImg" src="https://i.imgur.com/tg5UQQ9.jpeg" alt="Logo" class="w-full h-full object-cover">
+              </div>
+            </div>
+            <div class="w-full bg-neutral-900 rounded-full h-2.5 overflow-hidden border border-neutral-700 p-0.5">
+              <div class="h-full rounded-full transition-all duration-300" style="width: 72%; background: linear-gradient(90deg, var(--theme-color), #ffffff);"></div>
+            </div>
+            <div class="w-full flex justify-between text-[11px] font-mono mt-1 text-slate-400">
+              <span>CHARGEMENT FIVEM...</span>
+              <span class="text-white font-bold">72%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Endpoint info -->
+        <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><i class="fa-solid fa-link text-blue-400"></i> Endpoint Cloud FiveM :</span>
+          <span class="font-mono text-blue-300 select-all" id="endpointDisplay">https://ghostshop.fr/api/mirage/config</span>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ───────────────────────────────────────────────────────────────────────── -->
+    <!-- COLONNE DROITE (7 col) : BANNIÈRE, COULEUR & TYPOGRAPHIE                  -->
+    <!-- ───────────────────────────────────────────────────────────────────────── -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- ======================================================================= -->
+      <!-- SECTION 1 : BANNIÈRE DU MENU                                            -->
+      <!-- ======================================================================= -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🖼️</span>
+            <div>
+              <h2 class="font-bold text-sm text-white">1. Bannière du Menu (Image)</h2>
+              <p class="text-[11px] text-slate-400">Sélectionnez une bannière ou importez votre propre image</p>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-950/80 text-blue-300 border border-blue-800/60 font-bold">Bannières HD</span>
+        </div>
+
+        <!-- Bannières Prédéfinies -->
+        <div class="space-y-3">
+          <label class="block font-semibold text-slate-300 text-xs">Bannières Officielles & Thèmes :</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            
+            <button onclick="applyBannerOnly('https://i.imgur.com/tg5UQQ9.jpeg', 'Mirage Bleu (Original)')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-blue-500 transition-all text-left flex items-center gap-2.5 group">
+              <div class="w-4 h-4 rounded-full bg-[#0070f3] shadow flex-shrink-0 group-hover:scale-110 transition"></div>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-200">Mirage Bleu</div>
+                <div class="text-[10px] font-mono text-slate-400">Officiel HD</div>
+              </div>
+            </button>
+
+            <button onclick="applyGradientPresetBanner('#ec4899', 'Srt Pink')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-pink-500 transition-all text-left flex items-center gap-2.5 group">
+              <div class="w-4 h-4 rounded-full bg-[#ec4899] shadow flex-shrink-0 group-hover:scale-110 transition"></div>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-200">Srt Pink</div>
+                <div class="text-[10px] font-mono text-slate-400">Exclusif Rose</div>
+              </div>
+            </button>
+
+            <button onclick="applyGradientPresetBanner('#ef4444', 'Napoleon Red')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-red-500 transition-all text-left flex items-center gap-2.5 group">
+              <div class="w-4 h-4 rounded-full bg-[#ef4444] shadow flex-shrink-0 group-hover:scale-110 transition"></div>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-200">Napoleon</div>
+                <div class="text-[10px] font-mono text-slate-400">Édition Red</div>
+              </div>
+            </button>
+
+            <button onclick="applyGradientPresetBanner('#10b981', 'Abaraka Vert')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500 transition-all text-left flex items-center gap-2.5 group">
+              <div class="w-4 h-4 rounded-full bg-[#10b981] shadow flex-shrink-0 group-hover:scale-110 transition"></div>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-200">Abaraka Vert</div>
+                <div class="text-[10px] font-mono text-slate-400">Édition Green</div>
+              </div>
+            </button>
+
+            <button onclick="applyBannerOnly('https://i.imgur.com/3muONEX.png', 'Nezz Violet')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-purple-500 transition-all text-left flex items-center gap-2.5 group">
+              <div class="w-4 h-4 rounded-full bg-[#8b5cf6] shadow flex-shrink-0 group-hover:scale-110 transition"></div>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-200">Nezz Violet</div>
+                <div class="text-[10px] font-mono text-slate-400">Ghost VIP</div>
+              </div>
+            </button>
+
+            <button onclick="applyBannerOnly('https://i.imgur.com/muAmuPA.png', 'Mirage V2 Sombre')" class="p-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-cyan-400 transition-all text-left flex items-center gap-2.5 group">
+              <div class="w-4 h-4 rounded-full bg-[#06b6d4] shadow flex-shrink-0 group-hover:scale-110 transition"></div>
+              <div class="truncate">
+                <div class="text-xs font-bold text-slate-200">Mirage V2</div>
+                <div class="text-[10px] font-mono text-slate-400">Edition Dark</div>
+              </div>
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Upload & URL directe -->
+        <div class="mt-4 pt-3 border-t border-slate-800 space-y-3">
+          <div>
+            <label class="block font-semibold text-slate-300 text-xs mb-1">Importer une photo depuis votre PC :</label>
+            <div id="dropzone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-4 text-center cursor-pointer bg-slate-900/60 hover:bg-slate-900 transition flex flex-col items-center justify-center gap-1.5">
+              <i class="fa-solid fa-cloud-arrow-up text-blue-400 text-xl"></i>
+              <span class="text-xs text-slate-200 font-medium">Glissez un fichier ou <span class="text-blue-400 underline">cliquez pour choisir une photo</span></span>
+              <span class="text-[10px] text-slate-400">JPG, PNG, GIF, WebP (Optimisé automatiquement)</span>
+              <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="uploadLocalFile(this.files[0])">
+            </div>
+          </div>
+
+          <!-- URL directe -->
+          <div class="flex gap-2">
+            <input id="inputBannerUrl" type="text" placeholder="https://i.imgur.com/votre_image.png" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono text-xs focus:border-blue-500 outline-none transition">
+            <button onclick="applyDirectUrl()" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl transition shadow flex items-center gap-1.5">
+              <span>Appliquer</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- SECTION 2 : PALETTE & COULEURS                                          -->
+      <!-- ======================================================================= -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 shadow-xl border-l-4" style="border-left-color: var(--theme-color);">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🎨</span>
+            <div>
+              <h2 class="font-bold text-sm text-white">2. Couleur du Thème</h2>
+              <p class="text-[11px] text-slate-400">Accent du menu, barres de défilement et surbrillance</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="activeHexDisplay" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-slate-800 text-white border border-slate-700 shadow">#0070f3</span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+
+          <!-- Sélecteur Spectre Complet -->
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="relative w-12 h-12 rounded-xl overflow-hidden shadow-lg border-2 border-white/20 cursor-pointer flex-shrink-0" style="background: var(--theme-color);">
+                  <input type="color" id="colorPicker" value="#0070f3" oninput="onColorPickerChange(this.value)" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white flex items-center gap-2">
+                    <span>Sélecteur Spectre Complet</span>
+                    <span class="text-[10px] text-slate-400 font-normal">(Cliquez pour choisir)</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400">16.7 millions de couleurs personnalisées</div>
+                </div>
+              </div>
+
+              <!-- Saisie Hex Manuelle -->
+              <div class="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-700">
+                <span class="text-xs font-mono font-bold text-blue-400">HEX:</span>
+                <input id="inputHexField" type="text" value="#0070f3" maxlength="7" oninput="onHexFieldInput(this.value)" class="w-20 bg-transparent text-xs font-mono font-bold text-white outline-none">
+              </div>
+            </div>
+
+            <!-- Curseurs RGB -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800 text-xs">
+              <div>
+                <div class="flex justify-between font-mono text-[10px] text-red-400 mb-1">
+                  <span>ROUGE (R)</span>
+                  <span id="valR" class="font-bold">0</span>
+                </div>
+                <input id="sliderR" type="range" min="0" max="255" value="0" oninput="onRgbSliderChange()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-[10px] text-green-400 mb-1">
+                  <span>VERT (G)</span>
+                  <span id="valG" class="font-bold">112</span>
+                </div>
+                <input id="sliderG" type="range" min="0" max="255" value="112" oninput="onRgbSliderChange()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+              </div>
+              <div>
+                <div class="flex justify-between font-mono text-[10px] text-blue-400 mb-1">
+                  <span>BLEU (B)</span>
+                  <span id="valB" class="font-bold">243</span>
+                </div>
+                <input id="sliderB" type="range" min="0" max="255" value="243" oninput="onRgbSliderChange()" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+              </div>
+            </div>
+          </div>
+
+          <!-- Couleurs Prédéfinies -->
+          <div class="space-y-2">
+            <label class="block font-semibold text-slate-300 text-xs">Couleurs Prédéfinies Populaires :</label>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              <button onclick="applyColorHex('#0070f3')" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-blue-400 transition flex items-center gap-2 text-left">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#0070f3] shadow"></div>
+                <div class="truncate text-[11px] font-bold text-slate-200">Mirage Blue</div>
+              </button>
+              <button onclick="applyColorHex('#a855f7')" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-purple-400 transition flex items-center gap-2 text-left">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#a855f7] shadow"></div>
+                <div class="truncate text-[11px] font-bold text-slate-200">Ghost Purple</div>
+              </button>
+              <button onclick="applyColorHex('#ec4899')" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-pink-400 transition flex items-center gap-2 text-left">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#ec4899] shadow"></div>
+                <div class="truncate text-[11px] font-bold text-slate-200">Pink Srt</div>
+              </button>
+              <button onclick="applyColorHex('#ef4444')" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-red-400 transition flex items-center gap-2 text-left">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#ef4444] shadow"></div>
+                <div class="truncate text-[11px] font-bold text-slate-200">Red Napoleon</div>
+              </button>
+              <button onclick="applyColorHex('#10b981')" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-400 transition flex items-center gap-2 text-left">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#10b981] shadow"></div>
+                <div class="truncate text-[11px] font-bold text-slate-200">Green Glow</div>
+              </button>
+              <button onclick="applyColorHex('#f59e0b')" class="p-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-400 transition flex items-center gap-2 text-left">
+                <div class="w-3.5 h-3.5 rounded-full bg-[#f59e0b] shadow"></div>
+                <div class="truncate text-[11px] font-bold text-slate-200">Gold VIP</div>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- SECTION 3 : STYLE ESTHÉTIQUE TITRE "MIRAGE" (SUR LA BANNIÈRE)           -->
+      <!-- ======================================================================= -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-base">👑</span>
+            <div>
+              <h2 class="font-bold text-sm text-white">3. Titre "MIRAGE" (Sur la bannière)</h2>
+              <p class="text-[11px] text-slate-400">Texte fixe par-dessus chaque bannière avec personnalisation esthétique</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-950/80 text-blue-300 border border-blue-800/60 font-bold uppercase tracking-wider">Texte Fixe</span>
+          </div>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <!-- Aperçu / Non-editable indicator -->
+          <div class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-lock text-slate-500 text-xs"></i>
+              <span class="text-slate-300 font-medium text-[11px]">Texte Imposé :</span>
+            </div>
+            <span class="font-mono font-black text-xs text-white tracking-widest px-3 py-1 rounded-lg bg-black/70 border border-white/10 shadow">MIRAGE</span>
+          </div>
+
+          <!-- Police du Titre MIRAGE -->
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-font text-blue-400"></i>
+              <span>Police du Titre "MIRAGE" :</span>
+            </label>
+            <select id="selectMirageFont" onchange="setMirageFont(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium text-xs focus:border-blue-500 outline-none transition cursor-pointer">
+              <option value="'Orbitron', sans-serif" selected>1. Orbitron (Futuriste Cyber Bold)</option>
+              <option value="'Montserrat', sans-serif">2. Montserrat (Ultra Bold Impact)</option>
+              <option value="'Russo One', sans-serif">3. Russo One (Bloc Puissant Cyber)</option>
+              <option value="'Bebas Neue', sans-serif">4. Bebas Neue (Grand Format Condensé)</option>
+              <option value="'Permanent Marker', cursive">5. Permanent Marker (Street Graffiti Bold)</option>
+              <option value="'Cinzel', serif">6. Cinzel (Mythique Gothic VIP)</option>
+              <option value="'JetBrains Mono', monospace">7. JetBrains Mono (Terminal Matrix)</option>
+              <option value="'Inter', sans-serif">8. Inter (Moderne Pro)</option>
+              <option value="'Dancing Script', cursive">9. Dancing Script (Signature Cursive)</option>
+            </select>
+          </div>
+
+          <!-- Styles Visuels / Effets -->
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-purple-400"></i>
+              <span>Finition &amp; Style Visuel :</span>
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button id="btnMStyleNeon" onclick="setMirageStyle('neon')" class="p-2 rounded-xl bg-blue-950/80 border border-blue-500 text-white font-bold transition flex flex-col items-center gap-1 shadow-[0_0_12px_rgba(var(--theme-color-rgb),0.4)]">
+                <span class="text-sm">⚡</span>
+                <span class="text-[11px]">Néon Thème</span>
+              </button>
+              <button id="btnMStyleGlow" onclick="setMirageStyle('glow')" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-medium transition flex flex-col items-center gap-1">
+                <span class="text-sm">✨</span>
+                <span class="text-[11px]">Glow Intense</span>
+              </button>
+              <button id="btnMStyleChrome" onclick="setMirageStyle('chrome')" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-medium transition flex flex-col items-center gap-1">
+                <span class="text-sm">💎</span>
+                <span class="text-[11px]">Chrome Blanc</span>
+              </button>
+              <button id="btnMStyleGold" onclick="setMirageStyle('gold')" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-medium transition flex flex-col items-center gap-1">
+                <span class="text-sm">👑</span>
+                <span class="text-[11px]">Or Pur VIP</span>
+              </button>
+              <button id="btnMStyleShadow" onclick="setMirageStyle('shadow3d')" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-medium transition flex flex-col items-center gap-1">
+                <span class="text-sm">🌑</span>
+                <span class="text-[11px]">Ombre 3D</span>
+              </button>
+              <button id="btnMStyleClean" onclick="setMirageStyle('clean')" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-medium transition flex flex-col items-center gap-1">
+                <span class="text-sm">⚪</span>
+                <span class="text-[11px]">Épuré Clean</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Taille & Espacement -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+            <!-- Taille Slider -->
+            <div>
+              <div class="flex items-center justify-between text-slate-300 text-[11px] font-semibold mb-1">
+                <span>Taille de Police :</span>
+                <span id="mirageSizeVal" class="font-mono text-blue-400 font-bold">28px</span>
+              </div>
+              <input id="sliderMirageSize" type="range" min="20" max="52" value="32" oninput="setMirageSize(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+            </div>
+
+            <!-- Espacement des Lettres -->
+            <div>
+              <label class="block text-slate-300 text-[11px] font-semibold mb-1">Espacement Lettres :</label>
+              <div class="flex gap-1.5">
+                <button id="btnMSpace1" onclick="setMirageSpacing(2, 0)" class="flex-1 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-300 font-semibold hover:border-slate-700">Serré</button>
+                <button id="btnMSpace2" onclick="setMirageSpacing(6, 1)" class="flex-1 py-1 rounded-lg bg-blue-600 text-[10px] text-white font-bold shadow">Aéré</button>
+                <button id="btnMSpace3" onclick="setMirageSpacing(12, 2)" class="flex-1 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-300 font-semibold hover:border-slate-700">Ultra</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Position & Visibilité -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800 text-[11px]">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-400 font-medium">Position :</span>
+              <div class="flex gap-1">
+                <button id="btnMPosCenter" onclick="setMiragePos('center')" class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white font-bold text-[10px]">Centre</button>
+                <button id="btnMPosTop" onclick="setMiragePos('top')" class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 font-medium text-[10px]">Haut</button>
+                <button id="btnMPosBottom" onclick="setMiragePos('bottom')" class="px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 font-medium text-[10px]">Bas</button>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white select-none">
+              <input type="checkbox" id="checkMirageVisible" checked onchange="toggleMirageHidden(!this.checked)" class="accent-blue-600 rounded">
+              <span>Afficher sur la bannière</span>
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer text-slate-300 hover:text-white select-none">
+              <input type="checkbox" id="checkMirageAura" checked onchange="toggleMirageAura(this.checked)" class="accent-blue-600 rounded">
+              <span>Halo de contraste (Ultra visible)</span>
+            </label>
+          </div>
+
+          <!-- Bouton Action Immédiate Incrustation -->
+          <div class="pt-2 border-t border-slate-800">
+            <button onclick="bakeAndApplyMirageBanner(true, 'Style MIRAGE')" class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-500 hover:from-blue-500 hover:to-indigo-400 text-white font-bold text-xs shadow-lg transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>⚡ Incruster le titre "MIRAGE" sur la bannière &amp; Synchroniser FiveM</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ======================================================================= -->
+      <!-- SECTION 4 : BADGE NOM (SOUS LA BANNIÈRE)                                -->
+      <!-- ======================================================================= -->
+      <div class="glass-card rounded-2xl p-4 md:p-5 shadow-xl">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-base">✨</span>
+            <h2 class="font-bold text-sm text-white">4. Badge Nom (Sous la bannière)</h2>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-800/60 font-bold">Player Name</span>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Texte du Badge (ex: NEGRO, MIRAGE, GHOST) :</label>
+            <div class="flex gap-2">
+              <input id="inputTitle" type="text" value="NEGRO" oninput="updateTitle(this.value)" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono font-bold tracking-wider focus:border-blue-500 outline-none transition">
+              <button onclick="resetTitle()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-slate-300 font-medium">Reset</button>
+            </div>
+          </div>
+
+          <!-- Police -->
+          <div>
+            <label class="block font-semibold text-slate-300 mb-1">Police du Titre :</label>
+            <select id="selectFont" onchange="changeFont(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium text-xs focus:border-blue-500 outline-none transition cursor-pointer">
+              <option value="'Inter', sans-serif" selected>1. Inter (Modern Clean)</option>
+              <option value="'Orbitron', sans-serif">2. Orbitron (Futuriste Cyber)</option>
+              <option value="'Montserrat', sans-serif">3. Montserrat (Ultra Bold)</option>
+              <option value="'Impact', sans-serif">4. Impact (GTA Punch)</option>
+              <option value="'JetBrains Mono', monospace">5. JetBrains Mono (Terminal)</option>
+              <option value="'Cinzel', serif">6. Cinzel (Luxury Gothic)</option>
+            </select>
+          </div>
+
+          <!-- Export et Download -->
+          <div class="pt-3 border-t border-slate-800 flex flex-wrap gap-2">
+            <button onclick="copyLuaSnippet()" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-blue-300 border border-blue-800/50 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow">
+              <i class="fa-solid fa-code"></i>
+              <span>Copier Code Lua</span>
+            </button>
+            <button onclick="downloadBakedBanner()" class="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow">
+              <i class="fa-solid fa-download"></i>
+              <span>Télécharger PNG</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <div id="toastContainer"></div>
+
+  <!-- ========================================================================= -->
+  <!-- SCRIPT CLIENT ROBUSTE                                                     -->
+  <!-- ========================================================================= -->
+  <script>
+    const DEFAULT_BANNER = "https://i.imgur.com/tg5UQQ9.jpeg";
+    let currentBannerUrl = DEFAULT_BANNER;
+    let rawBannerUrl = DEFAULT_BANNER;
+    let isBaking = false;
+    let currentTheme = { r: 0, g: 112, b: 243, hex: "#0070f3" };
+    let bannerTitle = "NEGRO";
+    let hideTitle = false;
+    let currentFont = "'Inter', sans-serif";
+    let currentFontIdx = 0;
+    let currentBorderStyle = 'anim';
+    let currentTargetKey = 'global';
+    let availableKeys = [];
+
+    // Paramètres esthétiques du Titre MIRAGE (fixe sur la bannière)
+    let mirageFont = "'Orbitron', sans-serif";
+    let mirageStyle = "neon";
+    let mirageSize = 28;
+    let mirageSpacing = 6;
+    let mirageSpacingIdx = 1;
+    let miragePos = "center";
+    let mirageHidden = false;
+    let mirageAura = true;
+
+    // Récupérer le token depuis l'URL ou localStorage
+    const urlParams = new URLSearchParams(window.location.search);
+    const authToken = urlParams.get('token') || localStorage.getItem('token') || '';
+
+    function showToast(text, type = 'success') {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = 'toast-msg';
+      const icon = type === 'success' ? '✅' : (type === 'info' ? 'ℹ️' : '⚠️');
+      t.innerHTML = `<span>${icon}</span><span>${text}</span>`;
+      c.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(10px) scale(0.95)';
+        t.style.transition = 'all 0.25s ease';
+        setTimeout(() => t.remove(), 250);
+      }, 3200);
+    }
+
+    function switchView(view) {
+      document.getElementById('viewMenu').classList.toggle('hidden', view !== 'menu');
+      document.getElementById('viewFreecam').classList.toggle('hidden', view !== 'freecam');
+      document.getElementById('viewLoading').classList.toggle('hidden', view !== 'loading');
+
+      ['tabMenu', 'tabFreecam', 'tabLoading'].forEach(id => {
+        const btn = document.getElementById(id);
+        const active = id.toLowerCase().includes(view);
+        btn.className = active
+          ? "px-3 py-1 rounded-lg font-semibold text-white bg-blue-600 transition shadow"
+          : "px-3 py-1 rounded-lg font-semibold text-slate-400 hover:text-white transition";
+      });
+    }
+
+    function setBorderStyle(style) {
+      currentBorderStyle = style;
+      const frame = document.getElementById('menuFrame');
+      frame.className = `w-full max-w-[360px] border-${style} rounded-[14px] transition-all`;
+
+      ['btnBrdAnim', 'btnBrdGlow', 'btnBrdSolid', 'btnBrdOff'].forEach(id => {
+        const btn = document.getElementById(id);
+        const match = id.toLowerCase().includes(style);
+        btn.className = match
+          ? "px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold text-[10px] transition shadow"
+          : "px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400 hover:text-white font-medium text-[10px] transition";
+      });
+    }
+
+    function setThemeColor(r, g, b, hex, notify = false) {
+      currentTheme = {
+        r: Math.min(255, Math.max(0, Math.round(r))),
+        g: Math.min(255, Math.max(0, Math.round(g))),
+        b: Math.min(255, Math.max(0, Math.round(b))),
+        hex: hex || rgbToHex(r, g, b)
+      };
+
+      document.documentElement.style.setProperty('--theme-color', currentTheme.hex);
+      document.documentElement.style.setProperty('--theme-color-rgb', `${currentTheme.r}, ${currentTheme.g}, ${currentTheme.b}`);
+
+      const picker = document.getElementById('colorPicker');
+      if (picker) picker.value = currentTheme.hex;
+
+      const hexDisplay = document.getElementById('activeHexDisplay');
+      if (hexDisplay) hexDisplay.textContent = currentTheme.hex;
+
+      const hexInput = document.getElementById('inputHexField');
+      if (hexInput && document.activeElement !== hexInput) hexInput.value = currentTheme.hex;
+
+      const sR = document.getElementById('sliderR');
+      const sG = document.getElementById('sliderG');
+      const sB = document.getElementById('sliderB');
+      if (sR) { sR.value = currentTheme.r; document.getElementById('valR').textContent = currentTheme.r; }
+      if (sG) { sG.value = currentTheme.g; document.getElementById('valG').textContent = currentTheme.g; }
+      if (sB) { sB.value = currentTheme.b; document.getElementById('valB').textContent = currentTheme.b; }
+
+      if (notify) showToast(`Couleur sélectionnée : ${currentTheme.hex}`);
+    }
+
+    function applyColorHex(hex) {
+      const rgb = hexToRgb(hex);
+      if (rgb) setThemeColor(rgb.r, rgb.g, rgb.b, hex, true);
+    }
+
+    function onColorPickerChange(val) { applyColorHex(val); }
+
+    function onHexFieldInput(val) {
+      if (/^#[0-9A-F]{6}$/i.test(val)) applyColorHex(val);
+    }
+
+    function onRgbSliderChange() {
+      const r = parseInt(document.getElementById('sliderR').value);
+      const g = parseInt(document.getElementById('sliderG').value);
+      const b = parseInt(document.getElementById('sliderB').value);
+      setThemeColor(r, g, b, null, false);
+    }
+
+    function rgbToHex(r, g, b) {
+      return "#" + ((1 << 24) + (Math.round(r) << 16) + (Math.round(g) << 8) + Math.round(b)).toString(16).slice(1);
+    }
+
+    function hexToRgb(hex) {
+      let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      return result ? { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } : null;
+    }
+
+    
+    // Génération et incrustation native du Titre "MIRAGE" directement sur l'image de la bannière (Même technique que les bannières FiveM)
+    async function bakeMirageBanner() {
+      return new Promise((resolve) => {
+        try {
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          img.onload = async () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 960;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // 1. Dessiner le fond (image d'origine)
+            ctx.drawImage(img, 0, 0, 960, 256);
+
+            // 2. Si le titre n'est pas masqué, incruster "MIRAGE"
+            if (!mirageHidden) {
+              const fontPx = Math.round(mirageSize * 1.95);
+              if (document.fonts && document.fonts.load) {
+                try {
+                  await document.fonts.load(`900 ${fontPx}px ${mirageFont}`);
+                } catch(e) {}
+              }
+              ctx.font = `900 ${fontPx}px ${mirageFont}, sans-serif`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+
+              let text = "MIRAGE";
+              if (mirageSpacingIdx === 1) text = "M I R A G E";
+              else if (mirageSpacingIdx === 2) text = "M  I  R  A  G  E";
+              else if (mirageSpacingIdx >= 3) text = "M   I   R   A   G   E";
+
+              const x = 480;
+              let y = 128;
+              if (miragePos === 'top') y = 68;
+              else if (miragePos === 'bottom') y = 192;
+
+              const themeHex = currentTheme.hex || '#0070f3';
+
+              // 1. Halo d'arrière-plan sombre pour garantir un contraste parfait sur n'importe quelle image
+              if (mirageAura) {
+                ctx.save();
+                const metrics = ctx.measureText(text);
+                const textW = Math.max(380, metrics.width);
+                const auraGrad = ctx.createRadialGradient(x, y, 10, x, y, textW * 0.70);
+                auraGrad.addColorStop(0, 'rgba(0, 0, 0, 0.94)');
+                auraGrad.addColorStop(0.5, 'rgba(0, 0, 0, 0.65)');
+                auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = auraGrad;
+                ctx.beginPath();
+                ctx.ellipse(x, y, textW * 0.75, fontPx * 1.6, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              }
+
+              // 2. Contour noir profond sous le texte pour le détacher des détails du fond
+              ctx.save();
+              ctx.strokeStyle = 'rgba(0, 0, 0, 0.98)';
+              ctx.lineWidth = Math.max(8, Math.round(fontPx * 0.18));
+              ctx.lineJoin = 'round';
+              ctx.miterLimit = 2;
+              ctx.strokeText(text, x, y);
+              ctx.restore();
+
+              // 3. Rendu du Style spécifique
+              if (mirageStyle === 'neon') {
+                ctx.save();
+                ctx.shadowColor = themeHex;
+                ctx.shadowBlur = 45;
+                ctx.fillStyle = themeHex;
+                ctx.fillText(text, x, y);
+                ctx.shadowBlur = 25;
+                ctx.fillText(text, x, y);
+                ctx.shadowBlur = 8;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(text, x, y);
+                ctx.restore();
+              } else if (mirageStyle === 'glow') {
+                ctx.save();
+                ctx.shadowColor = themeHex;
+                ctx.shadowBlur = 60;
+                ctx.fillStyle = themeHex;
+                ctx.fillText(text, x, y);
+                ctx.shadowBlur = 35;
+                ctx.fillText(text, x, y);
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(text, x, y);
+                ctx.restore();
+              } else if (mirageStyle === 'chrome') {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.95)';
+                ctx.shadowBlur = 14;
+                ctx.shadowOffsetX = 3;
+                ctx.shadowOffsetY = 4;
+                const grad = ctx.createLinearGradient(0, y - fontPx/2, 0, y + fontPx/2);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.35, '#f1f5f9');
+                grad.addColorStop(0.5, '#475569');
+                grad.addColorStop(0.55, '#94a3b8');
+                grad.addColorStop(1, '#ffffff');
+                ctx.fillStyle = grad;
+                ctx.fillText(text, x, y);
+                ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+                ctx.lineWidth = 1.8;
+                ctx.strokeText(text, x, y);
+                ctx.restore();
+              } else if (mirageStyle === 'gold') {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.95)';
+                ctx.shadowBlur = 16;
+                ctx.shadowOffsetX = 3;
+                ctx.shadowOffsetY = 4;
+                const goldGrad = ctx.createLinearGradient(0, y - fontPx/2, 0, y + fontPx/2);
+                goldGrad.addColorStop(0, '#fffbeb');
+                goldGrad.addColorStop(0.25, '#fde047');
+                goldGrad.addColorStop(0.5, '#d97706');
+                goldGrad.addColorStop(0.75, '#b45309');
+                goldGrad.addColorStop(1, '#fef08a');
+                ctx.fillStyle = goldGrad;
+                ctx.fillText(text, x, y);
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+                ctx.lineWidth = 1.8;
+                ctx.strokeText(text, x, y);
+                ctx.restore();
+              } else if (mirageStyle === 'shadow3d' || mirageStyle === 'shadow') {
+                ctx.save();
+                ctx.fillStyle = '#000000';
+                for (let d = 12; d >= 2; d -= 2) {
+                  ctx.fillText(text, x + d, y + d);
+                }
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(text, x, y);
+                ctx.restore();
+              } else { // clean
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.95)';
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetX = 3;
+                ctx.shadowOffsetY = 3;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(text, x, y);
+                ctx.restore();
+              }
+            }
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+            resolve(dataUrl);
+          };
+
+          img.onerror = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 960;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            const bgGrad = ctx.createLinearGradient(0, 0, 960, 256);
+            bgGrad.addColorStop(0, '#070a10');
+            bgGrad.addColorStop(0.5, '#0f172a');
+            bgGrad.addColorStop(1, '#05070a');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 960, 256);
+            resolve(canvas.toDataURL('image/jpeg', 0.90));
+          };
+
+          img.src = rawBannerUrl;
+        } catch (err) {
+          console.error('Erreur bakeMirageBanner:', err);
+          resolve(rawBannerUrl);
+        }
+      });
+    }
+
+    async function bakeAndApplyMirageBanner(autoSave = true, noticeTitle = null) {
+      if (isBaking) return;
+      isBaking = true;
+      try {
+        const bakedDataUrl = await bakeMirageBanner();
+        currentBannerUrl = bakedDataUrl;
+        const img = document.getElementById('liveBannerImg');
+        const loadImg = document.getElementById('liveLoadingImg');
+        if (img) img.src = bakedDataUrl;
+        if (loadImg) loadImg.src = bakedDataUrl;
+
+        // Cacher l'overlay HTML puisque le titre est gravé sur l'image
+        const overlayTitle = document.getElementById('mirageBannerTitle');
+        if (overlayTitle) overlayTitle.style.display = 'none';
+
+        if (autoSave) {
+          await saveCloudConfig(false);
+          showToast(noticeTitle ? `✅ Bannière avec Titre MIRAGE incrusté (${noticeTitle}) !` : `⚡ Titre MIRAGE incrusté sur la bannière & synchronisé FiveM !`);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        isBaking = false;
+      }
+    }
+
+    function applyBannerOnly(url, title = 'Bannière', autoSave = true) {
+      rawBannerUrl = url;
+      bakeAndApplyMirageBanner(autoSave, title);
+    }
+
+    function applyGradientPresetBanner(colorHex, name) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 960;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 960, 256);
+        grad.addColorStop(0, '#070a10');
+        grad.addColorStop(0.5, '#0f172a');
+        grad.addColorStop(1, '#05070a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 960, 256);
+
+        // Halo néon central
+        const radial = ctx.createRadialGradient(480, 128, 10, 480, 128, 480);
+        radial.addColorStop(0, colorHex + '55');
+        radial.addColorStop(1, 'transparent');
+        ctx.fillStyle = radial;
+        ctx.fillRect(0, 0, 960, 256);
+
+        // Lignes d'accent lumineuses haut et bas
+        ctx.fillStyle = colorHex;
+        ctx.fillRect(0, 0, 960, 3);
+        ctx.fillRect(0, 253, 960, 3);
+
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.90);
+        applyBannerOnly(dataUrl, name, true);
+        showToast(`✅ Bannière ${name} générée & synchronisée Cloud !`);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function applyDirectUrl() {
+      const input = document.getElementById('inputBannerUrl');
+      if (!input || !input.value.trim()) return;
+      applyBannerOnly(input.value.trim(), 'Lien direct', true);
+    }
+
+    // Téléversement d'image avec redimensionnement automatique Canvas (Max 960x256) pour compatibilité FiveM maximale
+    function uploadLocalFile(file) {
+      if (!file) return;
+      showToast("Chargement de l'image...", "info");
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 960;
+          const maxH = 256;
+          canvas.width = maxW;
+          canvas.height = maxH;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(tempImg, 0, 0, maxW, maxH);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.90);
+          rawBannerUrl = compressedDataUrl;
+          bakeAndApplyMirageBanner(true, file.name);
+        };
+        tempImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Support Drag and drop
+    const dropzone = document.getElementById('dropzone');
+    if (dropzone) {
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-blue-500', 'bg-slate-800');
+        });
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-blue-500', 'bg-slate-800');
+        });
+      });
+      dropzone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files && files.length > 0) {
+          uploadLocalFile(files[0]);
+        }
+      });
+    }
+
+    function updateTitle(val) {
+      bannerTitle = val || "NEGRO";
+      const overlayText = document.getElementById('bannerOverlayText');
+      if (overlayText) overlayText.textContent = bannerTitle;
+    }
+
+    function resetTitle() {
+      updateTitle("NEGRO");
+      const inp = document.getElementById('inputTitle');
+      if (inp) inp.value = "NEGRO";
+    }
+
+    function changeFont(fontValue) {
+      currentFont = fontValue;
+      document.documentElement.style.setProperty('--font-title', currentFont);
+      const overlayText = document.getElementById('bannerOverlayText');
+      if (overlayText) overlayText.style.fontFamily = currentFont;
+      showToast("Police mise à jour");
+    }
+
+    // Fonctions de personnalisation esthétique du Titre MIRAGE (sur la bannière)
+    function setMirageFont(val, save = true) {
+      mirageFont = val;
+      const select = document.getElementById('selectMirageFont');
+      if (select) select.value = val;
+      updateMirageTitlePreview();
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    function setMirageStyle(style, save = true) {
+      mirageStyle = style;
+      const styles = ['neon', 'glow', 'chrome', 'gold', 'shadow3d', 'clean'];
+      styles.forEach(s => {
+        const btn = document.getElementById('btnMStyle' + (s === 'shadow3d' ? 'Shadow' : s.charAt(0).toUpperCase() + s.slice(1)));
+        if (btn) {
+          if (s === style) {
+            btn.className = "p-2 rounded-xl bg-blue-950/80 border border-blue-500 text-white font-bold transition flex flex-col items-center gap-1 shadow-[0_0_12px_rgba(var(--theme-color-rgb),0.4)]";
+          } else {
+            btn.className = "p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 font-medium transition flex flex-col items-center gap-1";
+          }
+        }
+      });
+      updateMirageTitlePreview();
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    function setMirageSize(val, save = true) {
+      mirageSize = Number(val) || 28;
+      const slider = document.getElementById('sliderMirageSize');
+      if (slider) slider.value = mirageSize;
+      const disp = document.getElementById('mirageSizeVal');
+      if (disp) disp.textContent = mirageSize + 'px';
+      updateMirageTitlePreview();
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    function setMirageSpacing(spacingPx, idx, save = true) {
+      mirageSpacing = Number(spacingPx) || 6;
+      mirageSpacingIdx = idx;
+      [1, 2, 3].forEach(i => {
+        const btn = document.getElementById('btnMSpace' + i);
+        if (btn) {
+          if (i === (idx + 1)) {
+            btn.className = "flex-1 py-1 rounded-lg bg-blue-600 text-[10px] text-white font-bold shadow";
+          } else {
+            btn.className = "flex-1 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] text-slate-300 font-semibold hover:border-slate-700";
+          }
+        }
+      });
+      updateMirageTitlePreview();
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    function setMiragePos(pos, save = true) {
+      miragePos = pos;
+      ['center', 'top', 'bottom'].forEach(p => {
+        const btn = document.getElementById('btnMPos' + p.charAt(0).toUpperCase() + p.slice(1));
+        if (btn) {
+          if (p === pos) {
+            btn.className = "px-2.5 py-0.5 rounded-lg bg-blue-600 text-white font-bold text-[10px]";
+          } else {
+            btn.className = "px-2.5 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 font-medium text-[10px]";
+          }
+        }
+      });
+      updateMirageTitlePreview();
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    
+    function toggleMirageAura(enabled, save = true) {
+      mirageAura = Boolean(enabled);
+      const chk = document.getElementById('checkMirageAura');
+      if (chk) chk.checked = mirageAura;
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    function toggleMirageHidden(hidden, save = true) {
+      mirageHidden = Boolean(hidden);
+      const chk = document.getElementById('checkMirageVisible');
+      if (chk) chk.checked = !mirageHidden;
+      updateMirageTitlePreview();
+      if (save) bakeAndApplyMirageBanner(true);
+    }
+
+    function updateMirageTitlePreview() {
+      const titleWrapper = document.getElementById('mirageBannerTitle');
+      const titleSpan = document.getElementById('mirageTitleText');
+      if (!titleWrapper || !titleSpan) return;
+
+      if (mirageHidden) {
+        titleWrapper.style.display = 'none';
+        return;
+      }
+      titleWrapper.style.display = 'flex';
+
+      // Positionnement sur la bannière
+      if (miragePos === 'top') {
+        titleWrapper.className = "absolute inset-0 flex items-start justify-center pt-2.5 pointer-events-none select-none transition-all duration-200 z-10";
+      } else if (miragePos === 'bottom') {
+        titleWrapper.className = "absolute inset-0 flex items-end justify-center pb-3 pointer-events-none select-none transition-all duration-200 z-10";
+      } else {
+        titleWrapper.className = "absolute inset-0 flex items-center justify-center pointer-events-none select-none transition-all duration-200 z-10";
+      }
+
+      // Typographie
+      titleSpan.style.fontFamily = mirageFont;
+      titleSpan.style.fontSize = mirageSize + 'px';
+      titleSpan.style.letterSpacing = mirageSpacing + 'px';
+
+      // Style visuel & Finition
+      if (mirageStyle === 'neon') {
+        titleSpan.style.color = '#ffffff';
+        titleSpan.style.textShadow = '0 0 10px var(--theme-color), 0 0 20px var(--theme-color), 0 0 35px var(--theme-color)';
+      } else if (mirageStyle === 'glow') {
+        titleSpan.style.color = 'var(--theme-color)';
+        titleSpan.style.textShadow = '0 0 10px rgba(255,255,255,0.9), 0 0 25px var(--theme-color), 0 0 45px var(--theme-color)';
+      } else if (mirageStyle === 'chrome') {
+        titleSpan.style.color = '#ffffff';
+        titleSpan.style.textShadow = '0 0 15px rgba(255,255,255,0.95), 2px 2px 4px rgba(0,0,0,0.85)';
+      } else if (mirageStyle === 'gold') {
+        titleSpan.style.color = '#ffd700';
+        titleSpan.style.textShadow = '0 0 10px #f59e0b, 0 0 25px #d97706, 2px 2px 4px #000000';
+      } else if (mirageStyle === 'shadow3d') {
+        titleSpan.style.color = '#ffffff';
+        titleSpan.style.textShadow = '2px 2px 0px #000000, 4px 4px 0px rgba(0,0,0,0.7), 6px 6px 12px rgba(0,0,0,0.95)';
+      } else { // clean
+        titleSpan.style.color = '#ffffff';
+        titleSpan.style.textShadow = '0 2px 5px rgba(0,0,0,0.9)';
+      }
+    }
+
+    async function loadCloudConfig(targetKey = 'global') {
+      try {
+        const headers = authToken ? { 'Authorization': `Bearer ${authToken}` } : {};
+        const res = await fetch(`/api/admin/mirage/config?targetKey=${encodeURIComponent(targetKey)}`, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.keysList && Array.isArray(data.keysList)) {
+            availableKeys = data.keysList;
+            populateKeySelector();
+          }
+          if (data.config) {
+            applyConfigData(data.config);
+          }
+          document.getElementById('statusDot').className = "w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#10b981]";
+          document.getElementById('statusText').textContent = "Cloud Actif";
+        } else {
+          // Fallback sur endpoint public si non-admin
+          const pubRes = await fetch(`/api/mirage/config?key=${encodeURIComponent(targetKey)}`);
+          if (pubRes.ok) {
+            const pubData = await pubRes.json();
+            if (pubData.config) applyConfigData(pubData.config);
+          }
+        }
+      } catch (e) {
+        document.getElementById('statusDot').className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        document.getElementById('statusText').textContent = "Mode Local";
+      }
+    }
+
+    function populateKeySelector() {
+      const select = document.getElementById('selectProfileTarget');
+      if (!select) return;
+      const currentVal = currentTargetKey;
+      select.innerHTML = '<option value="global">🌐 Global (Tous les joueurs)</option>';
+      availableKeys.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.key;
+        opt.textContent = `🔑 ${item.username} (${item.key.substring(0, 10)}...)`;
+        select.appendChild(opt);
+      });
+      select.value = currentVal;
+    }
+
+    function onProfileTargetChanged(val) {
+      currentTargetKey = val;
+      const endpoint = document.getElementById('endpointDisplay');
+      if (endpoint) {
+        endpoint.textContent = val === 'global'
+          ? "https://ghostshop.fr/api/mirage/config"
+          : `https://ghostshop.fr/api/mirage/config?key=${val}`;
+      }
+      loadCloudConfig(val);
+      showToast(`Profil chargé : ${val === 'global' ? 'Global' : 'Clé spécifique'}`);
+    }
+
+    function applyConfigData(cfg) {
+      if (cfg.hex && cfg.r !== undefined) {
+        setThemeColor(cfg.r, cfg.g, cfg.b, cfg.hex, false);
+      }
+      if (cfg.raw_banner_url) {
+        rawBannerUrl = cfg.raw_banner_url;
+      } else if (cfg.banner_url) {
+        rawBannerUrl = cfg.banner_url;
+      }
+      if (cfg.banner_url) {
+        currentBannerUrl = cfg.banner_url;
+        const img = document.getElementById('liveBannerImg');
+        const loadImg = document.getElementById('liveLoadingImg');
+        if (img) img.src = cfg.banner_url;
+        if (loadImg) loadImg.src = cfg.banner_url;
+      }
+      if (cfg.title) {
+        updateTitle(cfg.title);
+        const inp = document.getElementById('inputTitle');
+        if (inp) inp.value = cfg.title;
+      }
+      if (cfg.border_style) {
+        setBorderStyle(cfg.border_style);
+      }
+      if (cfg.mirage_font) setMirageFont(cfg.mirage_font, false);
+      if (cfg.mirage_style) setMirageStyle(cfg.mirage_style, false);
+      if (cfg.mirage_size) setMirageSize(cfg.mirage_size, false);
+      if (cfg.mirage_spacing !== undefined) {
+        const spIdx = Number(cfg.mirage_spacing) || 0;
+        const spPx = spIdx === 0 ? 2 : (spIdx === 1 ? 6 : 12);
+        setMirageSpacing(spPx, spIdx, false);
+      }
+      if (cfg.mirage_pos) setMiragePos(cfg.mirage_pos, false);
+      if (cfg.mirage_hidden !== undefined) toggleMirageHidden(cfg.mirage_hidden, false);
+      if (cfg.mirage_aura !== undefined) toggleMirageAura(cfg.mirage_aura, false);
+      updateMirageTitlePreview();
+    }
+
+    async function saveCloudConfig(showNotice = true) {
+      try {
+        const payload = {
+          targetKey: currentTargetKey,
+          theme: "Mirage Cloud",
+          r: currentTheme.r,
+          g: currentTheme.g,
+          b: currentTheme.b,
+          hex: currentTheme.hex,
+          banner_url: currentBannerUrl,
+          raw_banner_url: rawBannerUrl,
+          title: bannerTitle,
+          hide_title: hideTitle,
+          font: currentFontIdx,
+          border_style: currentBorderStyle,
+          mirage_font: mirageFont,
+          mirage_style: mirageStyle,
+          mirage_size: mirageSize,
+          mirage_spacing: mirageSpacingIdx,
+          mirage_pos: miragePos,
+          mirage_hidden: mirageHidden,
+          mirage_aura: mirageAura
+        };
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+
+        let res = await fetch('/api/admin/mirage/config', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          // Fallback sur endpoint direct sans requireAdmin
+          res = await fetch('/api/mirage/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        if (res.ok) {
+          if (showNotice) showToast("☁️ Configuration enregistrée en temps réel sur Railway !");
+        } else {
+          showToast("Erreur lors de la sauvegarde Cloud", "warning");
+        }
+      } catch (e) {
+        showToast("Erreur de connexion serveur Cloud", "warning");
+      }
+    }
+
+    function copyLuaSnippet() {
+      const code = `-- Configuration Mirage Cloud pour FiveM
+Menu.Colors.Header = { r = ${currentTheme.r}, g = ${currentTheme.g}, b = ${currentTheme.b}, a = 255 }
+Menu.Colors.Border = "${currentBorderStyle}"
+Menu.Banner.Url = "${currentBannerUrl}"
+Menu.Banner.Title = "${bannerTitle}"
+-- Esthétique Titre MIRAGE sur bannière
+Menu.MirageTitle = {
+    text = "MIRAGE",
+    style = "${mirageStyle}",
+    size = ${mirageSize},
+    spacing = ${mirageSpacingIdx},
+    pos = "${miragePos}",
+    hidden = ${mirageHidden}
+}
+`;
+      navigator.clipboard.writeText(code).then(() => {
+        showToast("📋 Code Lua copié dans le presse-papier !");
+      });
+    }
+
+    function downloadBakedBanner() {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = document.getElementById('liveBannerImg');
+      const targetW = 960;
+      const targetH = 256;
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+      
+      const a = document.createElement('a');
+      a.download = `mirage_banner_${bannerTitle.toLowerCase()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast("📥 Bannière PNG téléchargée !");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setThemeColor(0, 112, 243, '#0070f3', false);
+      loadCloudConfig('global');
+    });
+  </script>
+
+</body>
+</html>

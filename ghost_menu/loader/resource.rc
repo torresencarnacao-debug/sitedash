@@ -1,0 +1,59 @@
+// Ghost Menu - Resource File (.rc)
+// Icône, manifeste et métadonnées de la version de GhostLoader.exe
+
+#include <windows.h>
+#include <commctrl.h>
+
+// Version Info
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     4,19,0,0
+PRODUCTVERSION  4,19,0,0
+FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+FILEFLAGS       0x0L
+FILEOS          VOS__WINDOWS32
+FILETYPE        VFT_APP
+FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040C04B0"  // French
+        BEGIN
+            VALUE "CompanyName",      "Ghost Team"
+            VALUE "FileDescription",  "Ghost Menu Loader pour FiveM"
+            VALUE "FileVersion",      "4.19.0.0"
+            VALUE "InternalName",     "GhostLoader"
+            VALUE "LegalCopyright",   "Ghost Team - 2026"
+            VALUE "OriginalFilename", "GhostLoader.exe"
+            VALUE "ProductName",      "Ghost Menu"
+            VALUE "ProductVersion",   "4.19.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x040C, 1200
+    END
+END
+
+// Manifest for ComCtl v6 (modern controls look)
+1 MANIFEST
+BEGIN
+    "<?xml version=""1.0"" encoding=""UTF-8"" standalone=""yes""?>\r\n"
+    "<assembly xmlns=""urn:schemas-microsoft-com:asm.v1"" manifestVersion=""1.0"">\r\n"
+    "  <assemblyIdentity version=""1.0.0.0"" processorArchitecture=""*""\r\n"
+    "    name=""GhostMenuLoader"" type=""win32""/>\r\n"
+    "  <dependency>\r\n"
+    "    <dependentAssembly>\r\n"
+    "      <assemblyIdentity type=""win32"" name=""Microsoft.Windows.Common-Controls""\r\n"
+    "        version=""6.0.0.0"" processorArchitecture=""*""\r\n"
+    "        publicKeyToken=""6595b64144ccf1df"" language=""*""/>\r\n"
+    "    </dependentAssembly>\r\n"
+    "  </dependency>\r\n"
+    "  <trustInfo xmlns=""urn:schemas-microsoft-com:asm.v3"">\r\n"
+    "    <security>\r\n"
+    "      <requestedPrivileges>\r\n"
+    "        <requestedExecutionLevel level=""requireAdministrator"" uiAccess=""false""/>\r\n"
+    "      </requestedPrivileges>\r\n"
+    "    </security>\r\n"
+    "  </trustInfo>\r\n"
+    "</assembly>\r\n"
+END
